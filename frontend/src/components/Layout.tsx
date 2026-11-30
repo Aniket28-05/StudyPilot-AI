@@ -14,7 +14,6 @@ import {
   Menu, 
   X,
   Bell,
-  Sparkles,
   Award
 } from 'lucide-react';
 
@@ -65,8 +64,8 @@ export default function Layout({ children }: LayoutProps) {
 
   if (!user || !profile) {
     return (
-      <div className="min-height-screen flex items-center justify-center bg-[#08060f]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-violet-500"></div>
+      <div className="min-height-screen flex items-center justify-center bg-[#0B1220]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -90,19 +89,21 @@ export default function Layout({ children }: LayoutProps) {
   const xpPercent = Math.min(100, Math.round((profile.xp / profile.targetXp) * 100));
 
   return (
-    <div className="min-h-screen flex bg-[#0a0814] text-gray-100">
+    <div className="min-h-screen flex bg-[#0B1220] text-gray-100">
       
       {/* Sidebar - Desktop */}
       <aside className="hidden lg:flex flex-col w-64 glass-panel border-r border-gray-800 shrink-0 sticky top-0 h-screen z-20">
         
         {/* Logo */}
         <div className="p-6 border-b border-gray-800 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-blue-500 flex items-center justify-center shadow-lg shadow-violet-500/20">
-            <Sparkles className="h-5 w-5 text-white animate-float" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="StudyPilot"
+            className="w-10 h-10 object-contain animate-float drop-shadow-[0_4px_10px_rgba(255,77,0,0.25)]"
+          />
           <div>
             <h1 className="font-bold text-lg leading-tight tracking-wider text-white">
-              STUDY<span className="text-violet-400">PILOT</span>
+              Study<span className="text-[#FF4D00]">Pilot</span>
             </h1>
             <span className="text-xs text-gray-400 font-medium">AI Learning Companion</span>
           </div>
@@ -111,12 +112,12 @@ export default function Layout({ children }: LayoutProps) {
         {/* User Quick Info */}
         <div className="p-4 border-b border-gray-800/60 bg-white/[0.01]">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-full bg-violet-900/60 border border-violet-500/30 flex items-center justify-center font-bold text-violet-300">
+            <div className="w-10 h-10 rounded-full bg-blue-900/50 border border-blue-500/30 flex items-center justify-center font-bold text-blue-300">
               {profile.name.charAt(0)}
             </div>
             <div className="overflow-hidden">
               <h4 className="text-sm font-semibold truncate text-white">{profile.name}</h4>
-              <div className="flex items-center gap-1.5 text-xs text-violet-400 font-medium mt-0.5">
+              <div className="flex items-center gap-1.5 text-xs text-amber-400 font-medium mt-0.5">
                 <Award className="h-3 w-3" />
                 <span>Level {profile.level} Student</span>
               </div>
@@ -131,7 +132,7 @@ export default function Layout({ children }: LayoutProps) {
             </div>
             <div className="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden border border-gray-800">
               <div 
-                className="bg-gradient-to-r from-violet-500 to-blue-500 h-full rounded-full transition-all duration-500 ease-out"
+                className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${xpPercent}%` }}
               ></div>
             </div>
@@ -149,7 +150,7 @@ export default function Layout({ children }: LayoutProps) {
                 to={item.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                   isActive 
-                    ? 'bg-gradient-to-r from-violet-600/80 to-blue-600/80 text-white shadow-md shadow-violet-500/10 border border-violet-500/20' 
+                    ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/15 border border-blue-400/30' 
                     : 'text-gray-400 hover:bg-white/[0.04] hover:text-white'
                 }`}
               >
@@ -187,11 +188,13 @@ export default function Layout({ children }: LayoutProps) {
               <Menu className="h-6 w-6" />
             </button>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-blue-500 flex items-center justify-center">
-                <Sparkles className="h-4 w-4 text-white" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="StudyPilot"
+                className="w-8 h-8 object-contain drop-shadow-[0_2px_6px_rgba(255,77,0,0.2)]"
+              />
               <span className="font-bold text-sm leading-tight tracking-wider text-white">
-                STUDY<span className="text-violet-400">PILOT</span>
+                Study<span className="text-[#FF4D00]">Pilot</span>
               </span>
             </div>
           </div>
@@ -207,8 +210,8 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex items-center gap-4 ml-auto">
             
             {/* XP Badge (Header Small view) */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-950/40 border border-violet-800/40 text-xs text-violet-300 font-medium">
-              <Award className="h-3.5 w-3.5 text-violet-400 animate-pulse" />
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-950/40 border border-amber-800/40 text-xs text-amber-300 font-medium">
+              <Award className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
               <span>Level {profile.level}</span>
               <span className="text-gray-500">|</span>
               <span>{profile.xp} XP</span>
@@ -218,10 +221,10 @@ export default function Layout({ children }: LayoutProps) {
             <div className="relative">
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className="p-2.5 bg-white/[0.03] border border-gray-800 hover:border-violet-500/30 hover:bg-white/[0.06] rounded-xl text-gray-300 hover:text-white transition-all duration-200"
+                className="p-2.5 bg-white/[0.03] border border-gray-800 hover:border-blue-500/30 hover:bg-white/[0.06] rounded-xl text-gray-300 hover:text-white transition-all duration-200"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-violet-500 rounded-full animate-pulse"></span>
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
               </button>
 
               {/* Notification dropdown */}
@@ -231,11 +234,11 @@ export default function Layout({ children }: LayoutProps) {
                   <div className="absolute right-0 mt-2 w-80 glass-panel border border-gray-800 rounded-2xl p-4 shadow-xl z-50 animate-fadeIn">
                     <div className="flex justify-between items-center pb-2 border-b border-gray-800 mb-3">
                       <h4 className="font-bold text-sm text-white">Notifications</h4>
-                      <button className="text-xs text-violet-400 hover:text-violet-300 font-medium">Mark all read</button>
+                      <button className="text-xs text-blue-400 hover:text-blue-300 font-medium">Mark all read</button>
                     </div>
                     <div className="space-y-3">
                       {mockNotifications.map(notif => (
-                        <div key={notif.id} className={`p-2.5 rounded-xl text-xs transition ${notif.read ? 'opacity-60 hover:opacity-100' : 'bg-violet-950/20 border border-violet-900/30'}`}>
+                        <div key={notif.id} className={`p-2.5 rounded-xl text-xs transition ${notif.read ? 'opacity-60 hover:opacity-100' : 'bg-blue-950/20 border border-blue-900/30'}`}>
                           <p className="text-gray-200 leading-normal">{notif.text}</p>
                           <span className="text-[10px] text-gray-500 block mt-1">{notif.time}</span>
                         </div>
@@ -275,15 +278,19 @@ export default function Layout({ children }: LayoutProps) {
           ></div>
 
           {/* Drawer Panel */}
-          <aside className="relative flex flex-col w-64 max-w-xs bg-[#0b0816] border-r border-gray-800 h-full p-4 z-50 animate-slideRight">
+          <aside className="relative flex flex-col w-64 max-w-xs bg-[#111B2D] border-r border-gray-800 h-full p-4 z-50 animate-slideRight">
             
             {/* Header */}
             <div className="flex justify-between items-center pb-4 mb-4 border-b border-gray-800">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-blue-500 flex items-center justify-center">
-                  <Sparkles className="h-4 w-4 text-white" />
-                </div>
-                <span className="font-bold text-sm tracking-wider text-white">STUDY PILOT</span>
+                <img
+                  src="/logo.png"
+                  alt="StudyPilot"
+                  className="w-8 h-8 object-contain drop-shadow-[0_2px_6px_rgba(255,77,0,0.2)]"
+                />
+                <span className="font-bold text-sm tracking-wider text-white">
+                  Study<span className="text-[#FF4D00]">Pilot</span>
+                </span>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
@@ -296,13 +303,13 @@ export default function Layout({ children }: LayoutProps) {
             {/* User XP stats inside mobile drawer */}
             <div className="p-3 bg-white/[0.02] border border-gray-800/60 rounded-xl mb-4">
               <p className="text-xs text-gray-300 font-semibold truncate mb-1">{profile.name}</p>
-              <div className="flex justify-between text-[10px] text-violet-400 font-medium mb-1.5">
+              <div className="flex justify-between text-[10px] text-amber-400 font-medium mb-1.5">
                 <span>Lvl {profile.level}</span>
                 <span>{profile.xp} / {profile.targetXp} XP</span>
               </div>
               <div className="w-full bg-gray-950 rounded-full h-1 border border-gray-900">
                 <div 
-                  className="bg-violet-500 h-full rounded-full"
+                  className="bg-amber-500 h-full rounded-full"
                   style={{ width: `${xpPercent}%` }}
                 ></div>
               </div>
@@ -320,7 +327,7 @@ export default function Layout({ children }: LayoutProps) {
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition ${
                       isActive 
-                        ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white border border-violet-500/20' 
+                        ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white border border-blue-400/30' 
                         : 'text-gray-400 hover:bg-white/[0.03] hover:text-white'
                     }`}
                   >

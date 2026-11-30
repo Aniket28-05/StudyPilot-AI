@@ -136,14 +136,14 @@ export default function Dashboard() {
     <div className="space-y-6">
       
       {/* Welcome Banner */}
-      <div className="glass-panel border border-violet-500/20 rounded-3xl p-6 lg:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+      <div className="glass-panel border border-blue-500/20 rounded-3xl p-6 lg:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
         
         {/* Glow */}
-        <div className="absolute right-0 top-0 w-80 h-80 rounded-full bg-violet-600/10 blur-[90px] pointer-events-none"></div>
+        <div className="absolute right-0 top-0 w-80 h-80 rounded-full bg-blue-600/10 blur-[90px] pointer-events-none"></div>
         <div className="absolute left-[-50px] bottom-[-50px] w-64 h-64 rounded-full bg-blue-600/10 blur-[80px] pointer-events-none"></div>
 
         <div className="space-y-2 relative z-10 text-center md:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 text-xs font-semibold text-violet-300">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-xs font-semibold text-blue-300">
             <Sparkles className="h-3.5 w-3.5" />
             <span>AI Powered Student Hub</span>
           </div>
@@ -151,13 +151,13 @@ export default function Dashboard() {
             Welcome back, {profile.name}!
           </h3>
           <p className="text-xs lg:text-sm text-gray-400 max-w-xl">
-            You completed <span className="text-violet-400 font-semibold">{tasks.filter(t => t.completed).length} tasks</span> this week. Complete tasks and focus sessions to keep your levels climbing!
+            You completed <span className="text-blue-400 font-semibold">{tasks.filter(t => t.completed).length} tasks</span> this week. Complete tasks and focus sessions to keep your levels climbing!
           </p>
           
           <div className="flex flex-wrap gap-3 justify-center md:justify-start pt-2">
             <Link 
               to="/chat" 
-              className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-xs font-bold text-white shadow-md shadow-violet-500/20 flex items-center gap-1.5 transition"
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-md shadow-blue-500/20 flex items-center gap-1.5 transition"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Ask AI Coach</span>
@@ -176,7 +176,7 @@ export default function Dashboard() {
           
           {/* Study Streak Card */}
           <div className="glass-panel-light p-4 rounded-2xl flex flex-col justify-between items-center text-center w-36 h-32 border border-gray-800">
-            <div className="p-2 bg-orange-500/10 rounded-xl text-orange-400 border border-orange-500/20">
+            <div className="p-2 bg-amber-500/10 rounded-xl text-amber-400 border border-amber-500/20">
               <Flame className="h-5 w-5 animate-pulse" />
             </div>
             <div>
@@ -187,7 +187,7 @@ export default function Dashboard() {
 
           {/* Level Badge Card */}
           <div className="glass-panel-light p-4 rounded-2xl flex flex-col justify-between items-center text-center w-36 h-32 border border-gray-800">
-            <div className="p-2 bg-violet-500/10 rounded-xl text-violet-400 border border-violet-500/20">
+            <div className="p-2 bg-amber-500/10 rounded-xl text-amber-400 border border-amber-500/20">
               <Award className="h-5 w-5" />
             </div>
             <div>
@@ -209,7 +209,7 @@ export default function Dashboard() {
               <p className="text-xs text-gray-500 mt-0.5">Average study time: {avgStudyHours}h / day</p>
             </div>
             <div className="flex items-center gap-1 bg-white/[0.02] border border-gray-800 px-3 py-1.5 rounded-xl text-[10px] font-bold text-gray-400">
-              <Clock className="h-3 w-3 text-violet-400" />
+              <Clock className="h-3 w-3 text-blue-400" />
               <span>Current Goal: {profile.dailyStudyGoal}h/day</span>
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function Dashboard() {
                     <div 
                       className={`absolute bottom-0 left-0 right-0 rounded-t-lg transition-all duration-500 ${
                         isGoalMet 
-                          ? 'bg-gradient-to-t from-violet-600 to-blue-500 group-hover:from-violet-500 group-hover:to-blue-400' 
+                          ? 'bg-gradient-to-t from-blue-600 to-blue-400 group-hover:from-blue-500 group-hover:to-blue-300' 
                           : 'bg-gradient-to-t from-gray-700 to-gray-500 group-hover:from-gray-600 group-hover:to-gray-400'
                       }`}
                       style={{ height: `${heightPercent}%` }}
@@ -243,7 +243,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   {/* Day Label */}
-                  <span className={`text-[10px] font-semibold ${isGoalMet ? 'text-violet-300' : 'text-gray-500'}`}>
+                  <span className={`text-[10px] font-semibold ${isGoalMet ? 'text-blue-400' : 'text-gray-500'}`}>
                     {daysOfWeek[idx]}
                   </span>
                 </div>
@@ -257,12 +257,12 @@ export default function Dashboard() {
           
           {/* Animated gradient ring simulation on study */}
           {timerActive && (
-            <div className="absolute inset-0 bg-violet-600/[0.01] pointer-events-none animate-pulse"></div>
+            <div className="absolute inset-0 bg-blue-600/[0.01] pointer-events-none animate-pulse"></div>
           )}
 
           <div className="flex justify-between items-center border-b border-gray-800/60 pb-3">
             <h4 className="font-bold text-white text-sm tracking-wide text-left flex items-center gap-1.5">
-              <Zap className="h-4 w-4 text-violet-400 animate-float" />
+              <Zap className="h-4 w-4 text-blue-400 animate-float" />
               <span>Pomodoro Study Timer</span>
             </h4>
             <span className="text-[10px] text-gray-500 font-semibold">Done: {pomodoroSessionsCompleted}</span>
@@ -270,14 +270,14 @@ export default function Dashboard() {
 
           <div className="my-6">
             {/* Timer Toggle buttons */}
-            <div className="inline-flex bg-[#120d22] p-1 rounded-xl border border-gray-800 text-[10px] font-bold mb-5">
+            <div className="inline-flex bg-[#111B2D] p-1 rounded-xl border border-gray-800 text-[10px] font-bold mb-5">
               <button 
                 onClick={() => {
                   setPomodoroMode('study');
                   setTimerActive(false);
                   setTimeLeft(25 * 60);
                 }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${pomodoroMode === 'study' ? 'bg-violet-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                className={`px-3 py-1.5 rounded-lg transition-all ${pomodoroMode === 'study' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
               >
                 Focus Block (25m)
               </button>
@@ -287,7 +287,7 @@ export default function Dashboard() {
                   setTimerActive(false);
                   setTimeLeft(5 * 60);
                 }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${pomodoroMode === 'break' ? 'bg-violet-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                className={`px-3 py-1.5 rounded-lg transition-all ${pomodoroMode === 'break' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
               >
                 Rest Break (5m)
               </button>
@@ -316,7 +316,7 @@ export default function Dashboard() {
               className={`px-6 py-3 rounded-2xl font-bold flex items-center gap-1.5 shadow-lg transition hover:scale-[1.03] cursor-pointer text-xs ${
                 timerActive 
                   ? 'bg-amber-600 hover:bg-amber-700 text-white' 
-                  : 'bg-gradient-to-r from-violet-600 to-blue-500 text-white shadow-violet-500/20'
+                  : 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-500/20'
               }`}
             >
               {timerActive ? (
@@ -343,7 +343,7 @@ export default function Dashboard() {
           <div>
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-800/60">
               <h4 className="font-bold text-white text-sm">Urgent Tasks</h4>
-              <Link to="/todo" className="text-xs text-violet-400 hover:text-violet-300 font-semibold flex items-center gap-0.5">
+              <Link to="/todo" className="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-0.5">
                 <span>View All</span>
                 <ChevronRight className="h-3 w-3" />
               </Link>
@@ -362,7 +362,7 @@ export default function Dashboard() {
                         type="checkbox" 
                         checked={task.completed} 
                         onChange={() => handleTaskToggle(task.id, !task.completed)}
-                        className="rounded border-gray-800 text-violet-600 focus:ring-violet-500/50 bg-black h-4 w-4 cursor-pointer"
+                        className="rounded border-gray-800 text-blue-600 focus:ring-blue-500/50 bg-black h-4 w-4 cursor-pointer"
                       />
                       <span className="text-gray-300 truncate font-medium">{task.title}</span>
                     </div>
@@ -397,7 +397,7 @@ export default function Dashboard() {
           <div>
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-800/60">
               <h4 className="font-bold text-white text-sm">Next Study Sessions</h4>
-              <Link to="/calendar" className="text-xs text-violet-400 hover:text-violet-300 font-semibold flex items-center gap-0.5">
+              <Link to="/calendar" className="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-0.5">
                 <span>Calendar</span>
                 <ChevronRight className="h-3 w-3" />
               </Link>
@@ -411,8 +411,8 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {upcomingEvents.map(event => (
                   <div key={event.id} className="p-3 rounded-xl bg-white/[0.01] border border-gray-800/40 text-xs flex gap-3 items-center">
-                    <div className="text-center p-2 rounded-lg bg-violet-950/20 border border-violet-900/20 w-12 shrink-0">
-                      <span className="text-[10px] text-violet-400 block font-bold uppercase">{event.time}</span>
+                    <div className="text-center p-2 rounded-lg bg-blue-950/20 border border-blue-900/20 w-12 shrink-0">
+                      <span className="text-[10px] text-blue-400 block font-bold uppercase">{event.time}</span>
                     </div>
                     <div className="overflow-hidden">
                       <h5 className="font-semibold text-gray-200 truncate">{event.title}</h5>
@@ -436,17 +436,17 @@ export default function Dashboard() {
         </div>
 
         {/* AI Tip of the Day Card */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6 bg-gradient-to-br from-violet-950/10 to-blue-950/10 flex flex-col justify-between border-violet-900/30">
+        <div className="glass-panel border border-gray-800 rounded-3xl p-6 bg-gradient-to-br from-blue-950/20 to-slate-900/20 flex flex-col justify-between border-blue-900/30">
           <div>
             <div className="flex items-center gap-2 border-b border-gray-800/60 pb-3 mb-4">
-              <div className="p-1.5 rounded-lg bg-violet-500/10 text-violet-400 border border-violet-500/20">
+              <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 <Sparkles className="h-4 w-4 animate-float" />
               </div>
               <h4 className="font-bold text-white text-sm">AI Coach Tip of the Day</h4>
             </div>
             
             <div className="space-y-2">
-              <span className="text-xs font-bold text-violet-300">{currentTip.title}</span>
+              <span className="text-xs font-bold text-blue-300">{currentTip.title}</span>
               <p className="text-xs text-gray-400 leading-relaxed">
                 {currentTip.text}
               </p>
@@ -456,7 +456,7 @@ export default function Dashboard() {
           <div className="pt-4 border-t border-gray-900/60 mt-4 text-center">
             <button 
               onClick={() => navigate('/chat')}
-              className="text-xs font-bold text-violet-400 hover:text-violet-300 inline-flex items-center gap-1 transition"
+              className="text-xs font-bold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition"
             >
               <span>Learn how with AI Chat</span>
               <ArrowRight className="h-3.5 w-3.5" />

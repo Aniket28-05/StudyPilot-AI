@@ -100,7 +100,7 @@ export default function Calendar() {
         return 'bg-amber-500/20 text-amber-400 border border-amber-500/20';
       case 'study':
       default:
-        return 'bg-violet-500/20 text-violet-400 border border-violet-500/20';
+        return 'bg-blue-500/20 text-blue-400 border border-blue-500/20';
     }
   };
 
@@ -117,7 +117,7 @@ export default function Calendar() {
         {/* Event Creator Form */}
         <div className="glass-panel border border-gray-800 rounded-3xl p-6">
           <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-800/60">
-            <Plus className="h-4.5 w-4.5 text-violet-400 animate-float" />
+            <Plus className="h-4.5 w-4.5 text-blue-400 animate-float" />
             <h4 className="font-bold text-white text-sm">Schedule Session</h4>
           </div>
 
@@ -143,7 +143,7 @@ export default function Calendar() {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value as any)}
-                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#120d22] border border-gray-800 text-gray-200 focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#111B2D] border border-gray-800 text-gray-200 focus:outline-none"
                 >
                   <option value="study">📚 Study</option>
                   <option value="class">🏫 Class</option>
@@ -247,7 +247,7 @@ export default function Calendar() {
         {/* Month Selector header */}
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="h-5 w-5 text-violet-400" />
+            <CalendarIcon className="h-5 w-5 text-blue-400" />
             <h3 className="text-lg font-bold text-white tracking-wide">
               {monthNames[month]} {year}
             </h3>
@@ -294,7 +294,7 @@ export default function Calendar() {
                   !hasDay 
                     ? 'border-transparent bg-transparent opacity-0' 
                     : isToday
-                      ? 'border-violet-500 bg-violet-950/15 shadow shadow-violet-500/10'
+                      ? 'border-blue-500 bg-blue-950/15 shadow shadow-blue-500/10'
                       : 'border-gray-850 bg-black/15 hover:border-gray-850 hover:bg-white/[0.01]'
                 }`}
               >
@@ -302,7 +302,7 @@ export default function Calendar() {
                   <>
                     {/* Day Number */}
                     <div className="flex justify-between items-center">
-                      <span className={`text-[10px] font-bold ${isToday ? 'text-violet-400 bg-violet-500/10 w-5 h-5 flex items-center justify-center rounded-full border border-violet-500/20' : 'text-gray-400'}`}>
+                      <span className={`text-[10px] font-bold ${isToday ? 'text-blue-400 bg-blue-500/10 w-5 h-5 flex items-center justify-center rounded-full border border-blue-500/20' : 'text-gray-400'}`}>
                         {day}
                       </span>
                     </div>

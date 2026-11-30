@@ -483,7 +483,7 @@ export default function StudyPlanner() {
         {/* Planner Creator Form */}
         <div className="glass-panel border border-gray-800 rounded-3xl p-6">
           <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-800/60">
-            <Brain className="h-4.5 w-4.5 text-violet-400 animate-float" />
+            <Brain className="h-4.5 w-4.5 text-blue-400 animate-float" />
             <h4 className="font-bold text-white text-sm">AI Planner Engine</h4>
           </div>
 
@@ -508,7 +508,7 @@ export default function StudyPlanner() {
                 <select
                   value={durationWeeks}
                   onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#120d22] border border-gray-800 text-gray-200 focus:outline-none focus:border-violet-500/50"
+                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#111B2D] border border-gray-800 text-gray-200 focus:outline-none focus:border-blue-500/50"
                 >
                   <option value={1}>1 Week</option>
                   <option value={2}>2 Weeks</option>
@@ -588,7 +588,7 @@ export default function StudyPlanner() {
                     onClick={() => setActivePlanId(plan.id)}
                     className={`p-3.5 rounded-2xl border transition cursor-pointer flex flex-col justify-between h-24 ${
                       isActive 
-                        ? 'bg-white/[0.04] border-violet-500/30' 
+                        ? 'bg-white/[0.04] border-blue-500/30' 
                         : 'border-gray-800/80 bg-black/10 hover:border-gray-700/60'
                     }`}
                   >
@@ -613,7 +613,7 @@ export default function StudyPlanner() {
                       </div>
                       <div className="w-full bg-gray-950 rounded-full h-1 border border-gray-900">
                         <div 
-                          className="bg-gradient-to-r from-violet-500 to-blue-500 h-full rounded-full" 
+                          className="bg-gradient-to-r from-blue-600 to-blue-400 h-full rounded-full" 
                           style={{ width: `${percent}%` }}
                         ></div>
                       </div>
@@ -634,12 +634,12 @@ export default function StudyPlanner() {
             {/* Header info */}
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-gray-800/60">
               <div>
-                <span className="text-[10px] uppercase font-bold text-violet-400 tracking-wider">Active Plan Summary</span>
+                <span className="text-[10px] uppercase font-bold text-blue-400 tracking-wider">Active Plan Summary</span>
                 <h3 className="text-xl font-bold text-white mt-0.5">{activePlan.subject} Study Track</h3>
                 
                 <div className="flex flex-wrap items-center gap-4 text-[10px] text-gray-400 mt-2 font-medium">
                   <span className="flex items-center gap-1">
-                    <CalendarIcon className="h-3.5 w-3.5 text-violet-400" />
+                    <CalendarIcon className="h-3.5 w-3.5 text-blue-400" />
                     <span>Starts {activePlan.startDate} &middot; Ends {activePlan.endDate}</span>
                   </span>
                   <span className="flex items-center gap-1">
@@ -650,8 +650,8 @@ export default function StudyPlanner() {
               </div>
 
               {/* Circle percentage tracker */}
-              <div className="flex items-center gap-3 bg-violet-950/20 border border-violet-900/30 px-4 py-2 rounded-2xl">
-                <TrendingUp className="h-4.5 w-4.5 text-violet-400" />
+              <div className="flex items-center gap-3 bg-blue-950/20 border border-blue-900/30 px-4 py-2 rounded-2xl">
+                <TrendingUp className="h-4.5 w-4.5 text-blue-400" />
                 <div>
                   <span className="text-lg font-bold text-white block leading-tight">{percentComplete}%</span>
                   <span className="text-[9px] text-gray-500 font-bold uppercase">Syllabus Completion</span>
@@ -669,7 +669,7 @@ export default function StudyPlanner() {
 
                 return (
                   <div key={weekNum} className="space-y-3">
-                    <h4 className="text-xs font-bold text-gray-400 border-l-2 border-violet-500 pl-2">
+                    <h4 className="text-xs font-bold text-gray-400 border-l-2 border-blue-500 pl-2">
                       Week {weekNum} Milestone Goals
                     </h4>
 
@@ -689,7 +689,7 @@ export default function StudyPlanner() {
                               {topic.completed ? (
                                 <CheckCircle2 className="h-4.5 w-4.5 text-emerald-400" />
                               ) : (
-                                <Circle className="h-4.5 w-4.5 text-gray-600 hover:text-violet-400" />
+                                <Circle className="h-4.5 w-4.5 text-gray-600 hover:text-blue-400" />
                               )}
                             </span>
                             <span className={`truncate ${topic.completed ? 'line-through' : ''}`}>
@@ -724,7 +724,7 @@ export default function StudyPlanner() {
       {/* Custom Glassmorphic Delete Confirmation Modal */}
       {isConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-modal-backdrop">
-          <div className="glass-panel border border-gray-800 bg-[#120d22]/90 rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl animate-modal-content">
+          <div className="glass-panel border border-gray-800 bg-[#111B2D]/95 rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl animate-modal-content">
             <h3 className="text-base font-bold text-white mb-2">Delete Study Plan?</h3>
             <p className="text-xs text-gray-400 mb-6 leading-relaxed">This action cannot be undone.</p>
             <div className="flex justify-end gap-3">

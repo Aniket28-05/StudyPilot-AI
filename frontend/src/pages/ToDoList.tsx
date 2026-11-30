@@ -110,7 +110,7 @@ export default function ToDoList() {
         <div className="glass-panel border border-gray-800 rounded-3xl p-6">
 
           <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-800/60">
-            <ClipboardList className="h-4.5 w-4.5 text-violet-400" />
+            <ClipboardList className="h-4.5 w-4.5 text-blue-400" />
             <h4 className="font-bold text-white text-sm">Add New Study Task</h4>
           </div>
 
@@ -150,7 +150,7 @@ export default function ToDoList() {
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as any)}
-                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#120d22] border border-gray-800 text-gray-200 focus:outline-none focus:border-violet-500/50"
+                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#111B2D] border border-gray-800 text-gray-200 focus:outline-none focus:border-blue-500/50"
                 >
                   <option value="High">🔴 High</option>
                   <option value="Medium">🟡 Medium</option>
@@ -223,7 +223,7 @@ export default function ToDoList() {
             <select
               value={filterSubject}
               onChange={(e) => setFilterSubject(e.target.value)}
-              className="px-3 py-1.5 rounded-xl text-xs bg-[#120d22] border border-gray-800 text-gray-300 focus:outline-none focus:border-violet-500/50"
+              className="px-3 py-1.5 rounded-xl text-xs bg-[#111B2D] border border-gray-800 text-gray-300 focus:outline-none focus:border-blue-500/50"
             >
               {subjects.map(sub => (
                 <option key={sub} value={sub}>{sub}</option>
@@ -235,16 +235,16 @@ export default function ToDoList() {
           <button
             onClick={handleAISort}
             disabled={aiSortingActive}
-            className="w-full sm:w-auto px-4 py-2 border border-violet-500/30 bg-violet-950/10 hover:bg-violet-950/20 text-violet-300 text-xs font-bold rounded-xl flex items-center justify-center gap-2 hover:border-violet-500/50 transition cursor-pointer disabled:opacity-50"
+            className="w-full sm:w-auto px-4 py-2 border border-blue-500/30 bg-blue-950/10 hover:bg-blue-950/20 text-blue-300 text-xs font-bold rounded-xl flex items-center justify-center gap-2 hover:border-blue-500/50 transition cursor-pointer disabled:opacity-50"
           >
             {aiSortingActive ? (
               <>
-                <span className="w-3.5 h-3.5 border-t-2 border-r-2 border-violet-400 rounded-full animate-spin"></span>
+                <span className="w-3.5 h-3.5 border-t-2 border-r-2 border-blue-400 rounded-full animate-spin"></span>
                 <span>Optimizing list...</span>
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+                <Sparkles className="h-3.5 w-3.5 text-blue-400" />
                 <span>AI Priority Optimization</span>
               </>
             )}
@@ -275,7 +275,7 @@ export default function ToDoList() {
                   <div className="flex items-center gap-3.5 overflow-hidden mr-2">
                     <button
                       onClick={() => handleToggleTask(task.id, true)}
-                      className="shrink-0 text-gray-600 hover:text-violet-400 transition"
+                      className="shrink-0 text-gray-600 hover:text-blue-400 transition"
                     >
                       <Circle className="h-5 w-5" />
                     </button>

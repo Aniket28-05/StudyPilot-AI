@@ -76,14 +76,14 @@ export default function Profile() {
       {/* Profile Overview Card */}
       <div className="glass-panel border border-gray-800 rounded-3xl p-6 lg:p-8 relative overflow-hidden">
         {/* Glow */}
-        <div className="absolute right-0 top-0 w-80 h-80 rounded-full bg-violet-600/5 blur-[90px] pointer-events-none"></div>
+        <div className="absolute right-0 top-0 w-80 h-80 rounded-full bg-blue-600/5 blur-[90px] pointer-events-none"></div>
 
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 relative z-10">
           
           {/* Avatar and Main Info */}
           <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-violet-600 to-blue-500 p-1">
-              <div className="w-full h-full rounded-full bg-[#0d091a] flex items-center justify-center font-extrabold text-white text-3xl">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-600 to-blue-400 p-1">
+              <div className="w-full h-full rounded-full bg-[#111B2D] flex items-center justify-center font-extrabold text-white text-3xl">
                 {profile.name.charAt(0)}
               </div>
             </div>
@@ -92,7 +92,7 @@ export default function Profile() {
               <h3 className="text-2xl font-extrabold text-white">{profile.name}</h3>
               
               <div className="space-y-1">
-                <span className="text-xs text-violet-400 font-semibold flex items-center justify-center md:justify-start gap-1.5">
+                <span className="text-xs text-blue-400 font-semibold flex items-center justify-center md:justify-start gap-1.5">
                   <GraduationCap className="h-4 w-4" />
                   <span>{profile.fieldOfStudy}</span>
                 </span>
@@ -108,7 +108,7 @@ export default function Profile() {
           <div>
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="px-4 py-2.5 rounded-xl border border-gray-800 hover:border-violet-500/40 bg-white/[0.02] text-xs font-bold text-gray-300 hover:text-white flex items-center gap-1.5 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-gray-800 hover:border-blue-500/40 bg-white/[0.02] text-xs font-bold text-gray-300 hover:text-white flex items-center gap-1.5 transition cursor-pointer"
             >
               <Edit3 className="h-3.5 w-3.5" />
               <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
@@ -168,7 +168,7 @@ export default function Profile() {
             <div className="sm:col-span-2 pt-2">
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition cursor-pointer"
               >
                 <Check className="h-4 w-4" />
                 <span>Save Changes</span>
@@ -185,7 +185,7 @@ export default function Profile() {
             <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">Leveling Progression</span>
             <h4 className="font-bold text-white tracking-wide mt-0.5">Experience & Level</h4>
           </div>
-          <span className="text-xs text-violet-300 font-bold bg-violet-500/10 border border-violet-500/20 px-2.5 py-1 rounded-xl">
+          <span className="text-xs text-amber-300 font-bold bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl">
             Lvl {profile.level} Student
           </span>
         </div>
@@ -198,12 +198,12 @@ export default function Profile() {
           </div>
           <div className="w-full bg-gray-950 rounded-full h-3.5 overflow-hidden border border-gray-900 p-0.5">
             <div 
-              className="bg-gradient-to-r from-violet-500 to-blue-500 h-full rounded-full transition-all duration-500"
+              className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-500"
               style={{ width: `${xpPercent}%` }}
             ></div>
           </div>
           <p className="text-[9px] text-gray-550 leading-relaxed pt-1 flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-violet-400" />
+            <Sparkles className="h-3 w-3 text-amber-400" />
             <span>Complete Pomodoro sessions (+50 XP), solve tasks (+100 XP), and update study calendar events (+15 XP) to level up!</span>
           </p>
         </div>
@@ -225,7 +225,7 @@ export default function Profile() {
 
         {/* Study Hours Completed */}
         <div className="glass-panel border border-gray-800 rounded-3xl p-5 flex items-center gap-4">
-          <div className="p-3 bg-violet-500/10 rounded-2xl text-violet-400 border border-violet-500/20">
+          <div className="p-3 bg-blue-500/10 rounded-2xl text-blue-400 border border-blue-500/20">
             <Clock className="h-6 w-6" />
           </div>
           <div>
@@ -254,14 +254,14 @@ export default function Profile() {
           
           {/* Unlocked Badges */}
           {profile.badges.map(badge => (
-            <div key={badge.id} className="p-4 rounded-2xl border border-violet-900/30 bg-violet-950/5 flex gap-4 items-center">
-              <div className="text-3xl p-2.5 rounded-2xl bg-violet-500/10 border border-violet-500/20 animate-float shadow shadow-violet-500/10">
+            <div key={badge.id} className="p-4 rounded-2xl border border-blue-900/30 bg-blue-950/10 flex gap-4 items-center">
+              <div className="text-3xl p-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 animate-float shadow shadow-blue-500/10">
                 {badge.icon}
               </div>
               <div className="overflow-hidden">
                 <h5 className="font-bold text-xs text-white truncate">{badge.name}</h5>
                 <p className="text-[9px] text-gray-400 mt-0.5 leading-normal">{badge.description}</p>
-                <span className="text-[8px] text-violet-400 block mt-1">Unlocked {badge.unlockedAt}</span>
+                <span className="text-[8px] text-blue-400 block mt-1">Unlocked {badge.unlockedAt}</span>
               </div>
             </div>
           ))}

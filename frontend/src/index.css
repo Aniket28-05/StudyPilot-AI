@@ -3,11 +3,16 @@
 @layer base {
   :root {
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --color-midnight-navy: #0B1220;
+    --color-dark-surface: #111B2D;
+    --color-cobalt-blue: #2563EB;
+    --color-light-blue: #60A5FA;
+    --color-amber: #F59E0B;
   }
 
   body {
     font-family: var(--font-sans);
-    background: radial-gradient(circle at 50% 50%, #151124 0%, #08060f 100%);
+    background: radial-gradient(circle at 50% 50%, #111B2D 0%, #0B1220 100%);
     color: #f3f4f6;
     min-height: 100vh;
     margin: 0;
@@ -42,8 +47,8 @@
 
 .glass-panel-interactive:hover {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 12px 40px 0 rgba(139, 92, 246, 0.15);
+  border-color: rgba(37, 99, 235, 0.3);
+  box-shadow: 0 12px 40px 0 rgba(37, 99, 235, 0.15);
   transform: translateY(-2px);
 }
 
@@ -56,26 +61,26 @@
 
 .glass-input:focus {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(167, 139, 250, 0.5);
-  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.2);
+  border-color: rgba(96, 165, 250, 0.5);
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
   outline: none;
 }
 
 .glass-button {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.6) 0%, rgba(59, 130, 246, 0.6) 100%);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.8) 0%, rgba(96, 165, 250, 0.8) 100%);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.2s ease;
 }
 
 .glass-button:hover {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.8) 0%, rgba(59, 130, 246, 0.8) 100%);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.95) 0%, rgba(96, 165, 250, 0.95) 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #c084fc 0%, #60a5fa 100%);
+  background: linear-gradient(135deg, #60A5FA 0%, #2563EB 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -116,7 +121,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.4);
+  background: rgba(37, 99, 235, 0.4);
 }
 
 /* Modal Animations */

@@ -52,10 +52,10 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08060f] relative overflow-hidden flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#0B1220] relative overflow-hidden flex items-center justify-center p-4">
       
       {/* Background Orbs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-violet-950/10 blur-[130px]"></div>
+      <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-950/15 blur-[130px]"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-950/10 blur-[130px]"></div>
 
       {/* Main Card */}
@@ -63,9 +63,11 @@ export default function Login() {
         
         {/* Header Logo */}
         <div className="text-center space-y-3 mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 to-blue-500 flex items-center justify-center mx-auto shadow-lg shadow-violet-500/25">
-            <Sparkles className="h-6 w-6 text-white animate-float" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="StudyPilot"
+            className="w-14 h-14 object-contain mx-auto animate-float drop-shadow-[0_6px_16px_rgba(255,77,0,0.3)]"
+          />
           <div>
             <h2 className="text-2xl font-extrabold text-white tracking-wide">
               {isSignUp ? 'Create your Pilot Account' : 'Welcome Back Student'}
@@ -132,7 +134,7 @@ export default function Login() {
             <div className="flex justify-between items-center">
               <label className="text-xs font-semibold text-gray-300" htmlFor="password">Password</label>
               {!isSignUp && (
-                <a href="#" className="text-[10px] text-violet-400 hover:text-violet-300 font-medium">Forgot Password?</a>
+                <a href="#" className="text-[10px] text-blue-400 hover:text-blue-300 font-medium">Forgot Password?</a>
               )}
             </div>
             <div className="relative">
@@ -179,9 +181,9 @@ export default function Login() {
         <button
           onClick={handleDemoLogin}
           disabled={loading}
-          className="w-full py-3 px-4 rounded-xl border border-dashed border-violet-500/30 hover:border-violet-500/60 bg-violet-950/10 hover:bg-violet-950/20 text-violet-300 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+          className="w-full py-3 px-4 rounded-xl border border-dashed border-blue-500/30 hover:border-blue-500/60 bg-blue-950/10 hover:bg-blue-950/20 text-blue-300 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
         >
-          <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+          <Sparkles className="h-3.5 w-3.5 text-blue-400" />
           <span>Launch Immediate Demo Account</span>
         </button>
 
@@ -193,7 +195,7 @@ export default function Login() {
               setIsSignUp(!isSignUp);
               setError(null);
             }}
-            className="text-violet-400 hover:text-violet-300 font-semibold transition"
+            className="text-blue-400 hover:text-blue-300 font-semibold transition"
           >
             {isSignUp ? 'Sign In here' : 'Sign Up for free'}
           </button>

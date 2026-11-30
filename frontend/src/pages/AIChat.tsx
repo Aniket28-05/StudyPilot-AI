@@ -130,7 +130,7 @@ export default function AIChat() {
       title: 'AI Study Coach',
       desc: 'Adaptable guide focusing on planning, testing, and memory techniques.',
       icon: Brain,
-      bgColor: 'bg-violet-950/40 border-violet-800/40 text-violet-400',
+      bgColor: 'bg-blue-950/40 border-blue-800/40 text-blue-400',
       tagline: 'Focused on structured, strategic learning methods.'
     },
     buddy: {
@@ -188,7 +188,7 @@ export default function AIChat() {
                     }}
                     className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer ${
                       isSelected 
-                        ? 'bg-violet-600/20 border-violet-500 text-violet-300 shadow-lg' 
+                        ? 'bg-blue-600/20 border-blue-500 text-blue-300 shadow-lg' 
                         : 'border-gray-800 hover:border-gray-700 text-gray-400 hover:text-gray-200 bg-black/20'
                     }`}
                     title={item.desc}
@@ -204,7 +204,7 @@ export default function AIChat() {
           {/* New Chat Button */}
           <button
             onClick={handleCreateNewChat}
-            className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-xs font-bold text-white shadow-md rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
+            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-md rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>New Chat Session</span>
@@ -225,12 +225,12 @@ export default function AIChat() {
                     onClick={() => setActiveSessionId(s.id)}
                     className={`group flex items-center justify-between p-3 rounded-xl border transition cursor-pointer ${
                       isActive 
-                        ? 'bg-white/[0.04] border-violet-500/30 text-white' 
+                        ? 'bg-white/[0.04] border-blue-500/30 text-white' 
                         : 'border-transparent text-gray-400 hover:bg-white/[0.02] hover:text-gray-200'
                     }`}
                   >
                     <div className="flex items-center gap-2 overflow-hidden mr-2">
-                      <PersonaIcon className={`h-4 w-4 shrink-0 ${isActive ? 'text-violet-400' : 'text-gray-500'}`} />
+                      <PersonaIcon className={`h-4 w-4 shrink-0 ${isActive ? 'text-blue-400' : 'text-gray-500'}`} />
                       <span className="text-xs truncate font-medium">{s.title}</span>
                     </div>
                     <button
@@ -272,7 +272,7 @@ export default function AIChat() {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
-              <div className="p-3 bg-violet-600/10 border border-violet-500/20 text-violet-400 rounded-2xl animate-float">
+              <div className="p-3 bg-blue-600/10 border border-blue-500/20 text-blue-400 rounded-2xl animate-float">
                 <Bot className="h-8 w-8" />
               </div>
               <div className="space-y-1">
@@ -291,7 +291,7 @@ export default function AIChat() {
                     {/* Avatar */}
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border text-xs font-bold ${
                       isUser 
-                        ? 'bg-violet-950 text-violet-400 border-violet-900' 
+                        ? 'bg-blue-950 text-blue-400 border-blue-900' 
                         : personaDetails[persona].bgColor
                     }`}>
                       {isUser ? <UserIcon className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5 text-inherit" />}
@@ -300,7 +300,7 @@ export default function AIChat() {
                     {/* Bubble Content */}
                     <div className={`p-3.5 rounded-2xl text-xs leading-relaxed border ${
                       isUser 
-                        ? 'bg-gradient-to-tr from-violet-600 to-purple-600 border-violet-500/20 text-white shadow-md' 
+                        ? 'bg-gradient-to-tr from-blue-600 to-blue-500 border-blue-500/20 text-white shadow-md' 
                         : 'bg-white/[0.02] border-gray-800/80 text-gray-200'
                     }`}>
                       {/* Formatted Text rendering (support formatting lists and equations simple styles) */}
@@ -325,9 +325,9 @@ export default function AIChat() {
                   <Bot className="h-3.5 w-3.5" />
                 </div>
                 <div className="p-3.5 rounded-2xl text-xs bg-white/[0.02] border border-gray-800/80 text-gray-400 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                  <span className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                  <span className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
                 </div>
               </div>
             </div>
@@ -370,7 +370,7 @@ export default function AIChat() {
             <button
               type="submit"
               disabled={loading || !inputText.trim() || !activeSessionId}
-              className="p-3 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-800 text-white rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer flex items-center justify-center shrink-0"
+              className="p-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-800 text-white rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer flex items-center justify-center shrink-0"
             >
               <Send className="h-4 w-4" />
             </button>

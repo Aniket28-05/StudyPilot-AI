@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Brain, Calendar, CheckSquare, Award, ArrowRight, Flame } from 'lucide-react';
+import { Brain, Calendar, CheckSquare, Award, ArrowRight, Flame } from 'lucide-react';
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -51,13 +51,13 @@ export default function Landing() {
       icon: Brain,
       title: 'AI Study Assistant & Coach',
       desc: 'Ask complex academic questions and interact with tailored study coach personas designed to adapt to your style.',
-      color: 'from-violet-500/20 to-purple-500/20 border-violet-500/30 text-violet-400'
+      color: 'from-blue-500/20 to-blue-600/20 border-blue-500/30 text-blue-400'
     },
     {
       icon: Calendar,
       title: 'AI Custom Study Planner',
       desc: 'Input your exam date and subject matter, and watch our smart planner generate daily checklist goals that balance workload.',
-      color: 'from-blue-500/20 to-indigo-500/20 border-blue-500/30 text-blue-400'
+      color: 'from-blue-500/20 to-sky-500/20 border-blue-500/30 text-blue-400'
     },
     {
       icon: CheckSquare,
@@ -74,21 +74,23 @@ export default function Landing() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#08060f] relative overflow-hidden flex flex-col justify-between">
+    <div className="min-h-screen bg-[#0B1220] relative overflow-hidden flex flex-col justify-between">
       
       {/* Background Decorative Gradients */}
-      <div className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-violet-900/10 blur-[150px] animate-pulse-slow"></div>
+      <div className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-blue-900/10 blur-[150px] animate-pulse-slow"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-blue-900/10 blur-[150px] animate-pulse-slow" style={{ animationDelay: '4s' }}></div>
 
       {/* Top Navbar */}
       <header className="relative w-full max-w-7xl mx-auto px-6 h-20 flex justify-between items-center z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-blue-500 flex items-center justify-center shadow-lg shadow-violet-500/20">
-            <Sparkles className="h-5 w-5 text-white animate-float" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="StudyPilot"
+            className="w-10 h-10 object-contain animate-float drop-shadow-[0_4px_10px_rgba(255,77,0,0.25)]"
+          />
           <div>
             <h1 className="font-bold text-lg leading-tight tracking-wider text-white">
-              STUDY<span className="text-violet-400">PILOT</span>
+              Study<span className="text-[#FF4D00]">Pilot</span>
             </h1>
             <span className="text-[10px] text-gray-400 font-medium block">AI Learning Companion</span>
           </div>
@@ -96,7 +98,7 @@ export default function Landing() {
         <div>
           <button
             onClick={() => navigate('/login')}
-            className="px-5 py-2.5 rounded-xl border border-gray-800 hover:border-violet-500/40 bg-white/[0.02] text-sm text-gray-300 hover:text-white transition duration-200"
+            className="px-5 py-2.5 rounded-xl border border-gray-800 hover:border-blue-500/40 bg-white/[0.02] text-sm text-gray-300 hover:text-white transition duration-200"
           >
             Sign In
           </button>
@@ -108,7 +110,7 @@ export default function Landing() {
         
         {/* Left text description */}
         <div className="flex-1 text-center lg:text-left space-y-6 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs text-violet-300 font-medium">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-xs text-blue-300 font-medium">
             <Flame className="h-3.5 w-3.5 text-amber-500" />
             <span>Power Up Your Exams with AI</span>
           </div>
@@ -165,7 +167,7 @@ export default function Landing() {
                 <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
                 <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
               </div>
-              <span className="text-xs text-violet-400 font-semibold uppercase tracking-wider bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">AI Study Coach Active</span>
+              <span className="text-xs text-blue-400 font-semibold uppercase tracking-wider bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">AI Study Coach Active</span>
             </div>
 
             {/* Mock Chat Prompt bubbles */}
@@ -173,9 +175,9 @@ export default function Landing() {
               <div className="p-3 bg-white/[0.02] border border-gray-800/50 rounded-2xl max-w-[85%] text-xs text-gray-400">
                 How do I calculate the limit of f(x) as x approaches infinity?
               </div>
-              <div className="p-4 bg-violet-950/20 border border-violet-900/30 rounded-2xl text-xs text-violet-200">
+              <div className="p-4 bg-blue-950/20 border border-blue-900/30 rounded-2xl text-xs text-blue-200">
                 🧠 <strong>StudyCoach AI:</strong> As x approaches infinity, check the highest powers of the numerator and denominator:
-                <div className="bg-black/40 p-2 rounded-lg font-mono text-[10px] text-purple-300 my-2">
+                <div className="bg-black/40 p-2 rounded-lg font-mono text-[10px] text-blue-300 my-2">
                   lim(x-&gt;inf) (2x^2 + 5) / (3x^2 - 1) = 2/3
                 </div>
                 Since the degrees are equal, the limit is the ratio of leading coefficients. Ready to practice?
@@ -187,7 +189,7 @@ export default function Landing() {
               <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">Today's Smart List</span>
               <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.01] border border-gray-800/40 text-xs">
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full border border-violet-500 flex items-center justify-center bg-violet-500/20 text-violet-300 font-bold text-[10px]">✓</div>
+                  <div className="w-4 h-4 rounded-full border border-blue-500 flex items-center justify-center bg-blue-500/20 text-blue-300 font-bold text-[10px]">✓</div>
                   <span className="line-through text-gray-500">Physics Optics Lab Report</span>
                 </div>
                 <span className="text-[10px] bg-red-950/30 text-red-400 px-2 py-0.5 rounded border border-red-900/20 font-medium">High</span>
@@ -202,7 +204,7 @@ export default function Landing() {
             </div>
 
             {/* Glowing Orb Overlay */}
-            <div className="absolute right-[-40px] top-[-40px] w-36 h-36 rounded-full bg-violet-600/10 blur-xl pointer-events-none"></div>
+            <div className="absolute right-[-40px] top-[-40px] w-36 h-36 rounded-full bg-blue-600/10 blur-xl pointer-events-none"></div>
           </div>
         </div>
       </main>

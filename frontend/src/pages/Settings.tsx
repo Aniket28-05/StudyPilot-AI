@@ -55,7 +55,7 @@ export default function Settings() {
       <div className="glass-panel border border-gray-800 rounded-3xl p-6 lg:p-8">
         
         <div className="flex items-center gap-2 mb-6 pb-3 border-b border-gray-800/60">
-          <SettingsIcon className="h-5 w-5 text-violet-400" />
+          <SettingsIcon className="h-5 w-5 text-blue-400" />
           <h3 className="text-lg font-bold text-white tracking-wide">Application Preferences</h3>
         </div>
 
@@ -64,7 +64,7 @@ export default function Settings() {
           {/* Notifications Section */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Bell className="h-4 w-4 text-violet-400" />
+              <Bell className="h-4 w-4 text-blue-400" />
               <span>Notification Prompts</span>
             </h4>
 
@@ -79,7 +79,7 @@ export default function Settings() {
                   type="checkbox"
                   checked={emailNotif}
                   onChange={(e) => setEmailNotif(e.target.checked)}
-                  className="rounded border-gray-800 text-violet-600 focus:ring-violet-500/50 bg-black h-4 w-4 cursor-pointer"
+                  className="rounded border-gray-800 text-blue-600 focus:ring-blue-500/50 bg-black h-4 w-4 cursor-pointer"
                 />
               </label>
 
@@ -93,7 +93,7 @@ export default function Settings() {
                   type="checkbox"
                   checked={pushNotif}
                   onChange={(e) => setPushNotif(e.target.checked)}
-                  className="rounded border-gray-800 text-violet-600 focus:ring-violet-500/50 bg-black h-4 w-4 cursor-pointer"
+                  className="rounded border-gray-800 text-blue-600 focus:ring-blue-500/50 bg-black h-4 w-4 cursor-pointer"
                 />
               </label>
             </div>
@@ -102,7 +102,7 @@ export default function Settings() {
           {/* Study Timing Reminder */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-violet-400" />
+              <Clock className="h-4 w-4 text-blue-400" />
               <span>Daily Study Reminder</span>
             </h4>
 
@@ -122,7 +122,7 @@ export default function Settings() {
           {/* AI Settings Section */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Cpu className="h-4 w-4 text-violet-400 animate-float" />
+              <Cpu className="h-4 w-4 text-blue-400 animate-float" />
               <span>AI Coaching Integration</span>
             </h4>
 
@@ -137,7 +137,7 @@ export default function Settings() {
                   type="checkbox"
                   checked={autoPlanner}
                   onChange={(e) => setAutoPlanner(e.target.checked)}
-                  className="rounded border-gray-800 text-violet-600 focus:ring-violet-500/50 bg-black h-4 w-4 cursor-pointer"
+                  className="rounded border-gray-800 text-blue-600 focus:ring-blue-500/50 bg-black h-4 w-4 cursor-pointer"
                 />
               </label>
             </div>
@@ -146,7 +146,7 @@ export default function Settings() {
           {/* Theme selection */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-              <AppWindow className="h-4 w-4 text-violet-400" />
+              <AppWindow className="h-4 w-4 text-blue-400" />
               <span>Visual Appearance</span>
             </h4>
 
@@ -156,8 +156,8 @@ export default function Settings() {
                 onClick={() => setTheme('dark')}
                 className={`py-3.5 border text-xs font-bold rounded-xl transition ${
                   theme === 'dark' 
-                    ? 'border-violet-500 bg-violet-950/20 text-violet-300' 
-                    : 'border-gray-850 bg-black/10 text-gray-400 hover:text-gray-300'
+                    ? 'border-blue-500 bg-blue-950/20 text-blue-300' 
+                    : 'border-gray-855 bg-black/10 text-gray-400 hover:text-gray-300'
                 }`}
               >
                 🌌 Dark Space Mode (Default)
@@ -177,7 +177,7 @@ export default function Settings() {
           <div className="pt-4 border-t border-gray-900 flex justify-between items-center">
             <button
               type="submit"
-              className="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition cursor-pointer"
             >
               <Save className="h-4 w-4" />
               <span>Save Settings</span>
