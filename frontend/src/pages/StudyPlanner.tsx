@@ -1,16 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../mockFirebase';
 import type { StudyPlan } from '../mockFirebase';
-import { 
-  BookOpen, 
-  Sparkles, 
-  Calendar as CalendarIcon, 
-  Clock, 
-  Trash2, 
-  CheckCircle2, 
+import PageHeader from '../components/ui/PageHeader';
+import ConfirmModal from '../components/ui/ConfirmModal';
+import { useToast } from '../components/ui/useToast';
+import {
+  BookOpen,
+  Sparkles,
+  Calendar as CalendarIcon,
+  Clock,
+  Trash2,
+  CheckCircle2,
   Circle,
   TrendingUp,
-  Brain
+  Brain,
 } from 'lucide-react';
 
 const SUBJECT_CURRICULA: Record<string, string[][]> = {
@@ -372,6 +375,7 @@ function getSubjectCurriculum(subjectStr: string): string[][] {
 }
 
 export default function StudyPlanner() {
+  const { showToast } = useToast();
   const [plans, setPlans] = useState<StudyPlan[]>([]);
   const [subject, setSubject] = useState('');
   const [durationWeeks, setDurationWeeks] = useState(2);
@@ -438,7 +442,10 @@ export default function StudyPlanner() {
       // Dispatch profile XP update
       window.dispatchEvent(new Event('profile-updated'));
 
-      alert(`AI Study Coach generated a ${durationWeeks}-week study plan for ${subject}! You earned +150 XP.`);
+      showToast(
+        `Generated a ${durationWeeks}-week study plan for ${subject} (+150 XP).`,
+        'success'
+      );
     }, 1500);
   };
 
@@ -467,6 +474,7 @@ export default function StudyPlanner() {
     }
     setPlanIdToDelete(null);
     setIsConfirmOpen(false);
+    showToast('Study curriculum deleted.', 'info');
   };
 
   const activePlan = plans.find(p => p.id === activePlanId);
@@ -475,278 +483,343 @@ export default function StudyPlanner() {
   const percentComplete = totalTopicsCount > 0 ? Math.round((completedTopicsCount / totalTopicsCount) * 100) : 0;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      
-      {/* Left Column: Form & Plans list */}
-      <div className="space-y-6 lg:col-span-1">
-        
-        {/* Planner Creator Form */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6">
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-800/60">
-            <Brain className="h-4.5 w-4.5 text-blue-400 animate-float" />
-            <h4 className="font-bold text-white text-sm">AI Planner Engine</h4>
-          </div>
+    <div className="space-y-6 pb-8">
+      <PageHeader
+        title="AI Study Planner"
+        subtitle="Generate structured multi-week syllabi and track your milestone progress."
+        badge={
+          <span className="editorial-pill editorial-pill-forest tabular-nums">
+            {plans.length} Active {plans.length === 1 ? 'Plan' : 'Plans'}
+          </span>
+        }
+      />
 
-          <form onSubmit={handleGeneratePlan} className="space-y-4">
-            {/* Subject */}
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-gray-400">Subject / Course Name</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Linear Algebra, Chemistry"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl text-xs glass-input"
-              />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Form & Active Plans list */}
+        <div className="space-y-6 lg:col-span-1">
+          {/* Planner Creator Form */}
+          <div className="editorial-card p-6">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--theme-border)]">
+              <div className="flex items-center gap-2">
+                <Brain className="h-4 w-4 text-[#233D32]" />
+                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[#252A27] text-sm">
+                  AI Curriculum Planner
+                </h2>
+              </div>
+              <span className="editorial-pill editorial-pill-forest tabular-nums">+150 XP</span>
             </div>
 
-            {/* Weeks */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-gray-400">Weeks Duration</label>
-                <select
-                  value={durationWeeks}
-                  onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-[#111B2D] border border-gray-800 text-gray-200 focus:outline-none focus:border-blue-500/50"
+            <form onSubmit={handleGeneratePlan} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="planner-subject"
+                  className="text-xs font-semibold text-[#5B625A] block"
                 >
-                  <option value={1}>1 Week</option>
-                  <option value={2}>2 Weeks</option>
-                  <option value={3}>3 Weeks</option>
-                  <option value={4}>4 Weeks</option>
-                  <option value={6}>6 Weeks</option>
-                </select>
-              </div>
-
-              {/* Hours */}
-              <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-gray-400">Daily Study (Hrs)</label>
+                  Subject or Curriculum Name
+                </label>
                 <input
-                  type="number"
-                  min={1}
-                  max={12}
+                  id="planner-subject"
+                  type="text"
                   required
-                  value={dailyHours}
-                  onChange={(e) => setDailyHours(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl text-xs glass-input"
+                  placeholder="e.g. Data Structures, SQL, Java, Biology"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="editorial-input"
                 />
               </div>
-            </div>
 
-            {/* Start Date */}
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-gray-400">Start Date</label>
-              <input
-                type="date"
-                required
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl text-xs glass-input"
-              />
-            </div>
-
-            {/* Generate Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full glass-button py-3 rounded-xl font-bold text-white shadow-lg flex items-center justify-center gap-1.5 hover:scale-[1.01] transition text-xs cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-            >
-              {loading ? (
-                <>
-                  <span className="w-4 h-4 border-t-2 border-r-2 border-white rounded-full animate-spin"></span>
-                  <span>Generating Milestones...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>Generate Plan with AI</span>
-                </>
-              )}
-            </button>
-          </form>
-        </div>
-
-        {/* Active Plans List */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6">
-          <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-3 block">My Active Curriculum Plans</span>
-          
-          {plans.length === 0 ? (
-            <div className="py-6 text-center text-xs text-gray-500">
-              No active study plans yet. Generate one above!
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {plans.map(plan => {
-                const isActive = plan.id === activePlanId;
-                const completed = plan.topics.filter(t => t.completed).length;
-                const total = plan.topics.length;
-                const percent = Math.round((completed / total) * 100);
-
-                return (
-                  <div
-                    key={plan.id}
-                    onClick={() => setActivePlanId(plan.id)}
-                    className={`p-3.5 rounded-2xl border transition cursor-pointer flex flex-col justify-between h-24 ${
-                      isActive 
-                        ? 'bg-white/[0.04] border-blue-500/30' 
-                        : 'border-gray-800/80 bg-black/10 hover:border-gray-700/60'
-                    }`}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="planner-duration"
+                    className="text-xs font-semibold text-[#5B625A] block"
                   >
-                    <div className="flex justify-between items-start">
-                      <h5 className="font-bold text-xs text-white truncate max-w-[80%]">{plan.subject}</h5>
+                    Duration
+                  </label>
+                  <select
+                    id="planner-duration"
+                    value={durationWeeks}
+                    onChange={(e) => setDurationWeeks(Number(e.target.value))}
+                    className="editorial-input cursor-pointer"
+                  >
+                    <option value={1}>1 Week (Intensive)</option>
+                    <option value={2}>2 Weeks (Balanced)</option>
+                    <option value={3}>3 Weeks</option>
+                    <option value={4}>4 Weeks (Deep Study)</option>
+                    <option value={6}>6 Weeks (Comprehensive)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="planner-hours"
+                    className="text-xs font-semibold text-[#5B625A] block"
+                  >
+                    Daily Goal (Hrs)
+                  </label>
+                  <input
+                    id="planner-hours"
+                    type="number"
+                    min={1}
+                    max={12}
+                    required
+                    value={dailyHours}
+                    onChange={(e) => setDailyHours(Number(e.target.value))}
+                    className="editorial-input tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="planner-start"
+                  className="text-xs font-semibold text-[#5B625A] block"
+                >
+                  Start Date
+                </label>
+                <input
+                  id="planner-start"
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="editorial-input"
+                />
+              </div>
+
+              <button type="submit" disabled={loading} className="editorial-btn-primary w-full">
+                {loading ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span>Synthesizing Academic Plan...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4" />
+                    <span>Generate Curriculum Plan</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          {/* Active Study Plans List */}
+          <div className="editorial-card p-6">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--theme-border)]">
+              <span className="text-xs font-bold text-[#5B625A]">
+                Active Curricula ({plans.length})
+              </span>
+              <span className="text-xs text-[#5B625A]">Select to view</span>
+            </div>
+
+            {plans.length === 0 ? (
+              <div className="py-6 text-center text-sm text-[#5B625A]">
+                No active study tracks. Use the form above to generate your first roadmap.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {plans.map((plan) => {
+                  const isActive = plan.id === activePlanId;
+                  const completed = plan.topics.filter((t) => t.completed).length;
+                  const total = plan.topics.length;
+                  const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`group rounded-xl border transition-colors ${
+                        isActive
+                          ? 'bg-[var(--theme-surface-subtle)] border-[#233D32]'
+                          : 'bg-white border-[var(--theme-border)] hover:border-[#91A995] hover:bg-[var(--theme-surface-subtle)]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 p-3.5 pb-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setActivePlanId(plan.id)}
+                          aria-pressed={isActive}
+                          className="flex-1 text-left min-w-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32] rounded"
+                        >
+                          <h3 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-[#252A27] truncate">
+                            {plan.subject}
+                          </h3>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePlan(plan.id)}
+                          aria-label={`Delete ${plan.subject} study plan`}
+                          className="min-w-[34px] min-h-[34px] -mt-1 -mr-1 flex items-center justify-center rounded-lg text-[#5B625A] hover:text-[#A35733] hover:bg-[#FAF1EC] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A35733]"
+                          title="Delete Plan"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeletePlan(plan.id);
-                        }}
-                        className="p-1 hover:text-red-400 text-gray-500 hover:bg-white/[0.05] rounded transition"
-                        title="Delete Plan"
+                        type="button"
+                        onClick={() => setActivePlanId(plan.id)}
+                        className="w-full text-left px-3.5 pb-3.5 space-y-1.5 cursor-pointer focus-visible:outline-none"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <div className="flex justify-between text-xs text-[#5B625A] font-medium tabular-nums">
+                          <span>
+                            {completed} of {total} topics complete
+                          </span>
+                          <span className="font-semibold text-[#233D32]">{percent}%</span>
+                        </div>
+                        <div className="w-full bg-[#E8E6DE] rounded-full h-1.5 overflow-hidden">
+                          <div
+                            className="bg-[#233D32] h-full rounded-full transition-all duration-300"
+                            style={{ width: `${percent}%` }}
+                          ></div>
+                        </div>
                       </button>
                     </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
 
-                    <div>
-                      <div className="flex justify-between text-[9px] text-gray-500 font-bold mb-1.5">
-                        <span>{completed} / {total} topics complete</span>
-                        <span>{percent}%</span>
+        {/* Right Column: Active plan roadmap layout */}
+        <div className="lg:col-span-2 space-y-6">
+          {activePlan ? (
+            <div className="editorial-card p-6 lg:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-5 border-b border-[var(--theme-border)]">
+                <div className="space-y-1">
+                  <span className="editorial-pill editorial-pill-forest">
+                    Active Syllabus Roadmap
+                  </span>
+                  <h2 className="text-xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27]">
+                    {activePlan.subject} Study Plan
+                  </h2>
+
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#5B625A] pt-1">
+                    <span className="flex items-center gap-1.5">
+                      <CalendarIcon className="h-3.5 w-3.5 text-[#233D32]" />
+                      <span>
+                        {activePlan.startDate} &rarr; {activePlan.endDate}
+                      </span>
+                    </span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span className="flex items-center gap-1.5 tabular-nums">
+                      <Clock className="h-3.5 w-3.5 text-[#233D32]" />
+                      <span>Daily pace: {activePlan.dailyHours} hrs</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] px-4 py-3 rounded-2xl shrink-0">
+                  <TrendingUp className="h-5 w-5 text-[#233D32]" />
+                  <div>
+                    <span className="text-lg font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#233D32] block leading-tight tabular-nums">
+                      {percentComplete}%
+                    </span>
+                    <span className="text-xs text-[#5B625A] font-semibold tabular-nums">
+                      {completedTopicsCount} / {totalTopicsCount} Done
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {Array.from({
+                  length: Math.max(...activePlan.topics.map((t) => t.week)),
+                }).map((_, wIdx) => {
+                  const weekNum = wIdx + 1;
+                  const weekTopics = activePlan.topics.filter((t) => t.week === weekNum);
+
+                  if (weekTopics.length === 0) return null;
+
+                  const weekCompleted = weekTopics.filter((t) => t.completed).length;
+
+                  return (
+                    <div key={weekNum} className="space-y-3">
+                      <div className="flex items-center justify-between pb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-[#233D32]"></span>
+                          <h3 className="text-xs font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] uppercase tracking-wider">
+                            Week {weekNum} Milestone Objectives
+                          </h3>
+                        </div>
+                        <span className="text-xs text-[#5B625A] font-medium tabular-nums">
+                          {weekCompleted}/{weekTopics.length} completed
+                        </span>
                       </div>
-                      <div className="w-full bg-gray-950 rounded-full h-1 border border-gray-900">
-                        <div 
-                          className="bg-gradient-to-r from-blue-600 to-blue-400 h-full rounded-full" 
-                          style={{ width: `${percent}%` }}
-                        ></div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {weekTopics.map((topic) => (
+                          <button
+                            key={topic.id}
+                            type="button"
+                            onClick={() =>
+                              handleToggleTopic(activePlan.id, topic.id, !topic.completed)
+                            }
+                            aria-pressed={topic.completed}
+                            className={`p-3.5 min-h-[48px] rounded-xl border text-left transition-[border-color,background-color,box-shadow,transform] duration-180 ease-out cursor-pointer flex items-center justify-between gap-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32] active:scale-[0.995] ${
+                              topic.completed
+                                ? 'bg-[var(--theme-surface-subtle)] border-[var(--theme-border)] text-[#5B625A]'
+                                : 'bg-white border-[var(--theme-border)] text-[#252A27] hover:border-[#91A995] hover:bg-[var(--theme-surface-subtle)] hover:shadow-xs'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 overflow-hidden">
+                              <span className={`shrink-0 ${topic.completed ? 'animate-check-pop' : ''}`}>
+                                {topic.completed ? (
+                                  <CheckCircle2 className="h-4.5 w-4.5 text-[#233D32]" />
+                                ) : (
+                                  <Circle className="h-4.5 w-4.5 text-[#5B625A]" />
+                                )}
+                              </span>
+                              <span
+                                className={`truncate leading-snug ${
+                                  topic.completed ? 'line-through text-[#5B625A]' : ''
+                                }`}
+                              >
+                                {topic.title}
+                              </span>
+                            </div>
+
+                            <span className="editorial-pill editorial-pill-sand shrink-0">
+                              {topic.day}
+                            </span>
+                          </button>
+                        ))}
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="editorial-card p-12 text-center text-sm text-[#5B625A] flex flex-col items-center justify-center space-y-4">
+              <div className="p-4 bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] rounded-full text-[#233D32]">
+                <BookOpen className="h-8 w-8" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-bold text-[#252A27] text-base font-['Plus_Jakarta_Sans',sans-serif]">
+                  No Study Curriculum Selected
+                </h3>
+                <p className="max-w-sm leading-relaxed text-[#5B625A]">
+                  Select an active study track from the left panel or configure the AI planner to
+                  generate a new syllabus roadmap.
+                </p>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Right Column: Active plan curriculum layout */}
-      <div className="lg:col-span-2 space-y-6">
-        {activePlan ? (
-          <div className="glass-panel border border-gray-800 rounded-3xl p-6 space-y-6">
-            
-            {/* Header info */}
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-gray-800/60">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-blue-400 tracking-wider">Active Plan Summary</span>
-                <h3 className="text-xl font-bold text-white mt-0.5">{activePlan.subject} Study Track</h3>
-                
-                <div className="flex flex-wrap items-center gap-4 text-[10px] text-gray-400 mt-2 font-medium">
-                  <span className="flex items-center gap-1">
-                    <CalendarIcon className="h-3.5 w-3.5 text-blue-400" />
-                    <span>Starts {activePlan.startDate} &middot; Ends {activePlan.endDate}</span>
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-blue-400" />
-                    <span>Daily commitment: {activePlan.dailyHours} hrs</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Circle percentage tracker */}
-              <div className="flex items-center gap-3 bg-blue-950/20 border border-blue-900/30 px-4 py-2 rounded-2xl">
-                <TrendingUp className="h-4.5 w-4.5 text-blue-400" />
-                <div>
-                  <span className="text-lg font-bold text-white block leading-tight">{percentComplete}%</span>
-                  <span className="text-[9px] text-gray-500 font-bold uppercase">Syllabus Completion</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Checklist Grid grouped by weeks */}
-            <div className="space-y-6">
-              {Array.from({ length: Math.max(...activePlan.topics.map(t => t.week)) }).map((_, wIdx) => {
-                const weekNum = wIdx + 1;
-                const weekTopics = activePlan.topics.filter(t => t.week === weekNum);
-
-                if (weekTopics.length === 0) return null;
-
-                return (
-                  <div key={weekNum} className="space-y-3">
-                    <h4 className="text-xs font-bold text-gray-400 border-l-2 border-blue-500 pl-2">
-                      Week {weekNum} Milestone Goals
-                    </h4>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {weekTopics.map(topic => (
-                        <div 
-                          key={topic.id}
-                          onClick={() => handleToggleTopic(activePlan.id, topic.id, !topic.completed)}
-                          className={`p-3.5 rounded-xl border transition cursor-pointer flex items-center justify-between text-xs font-medium ${
-                            topic.completed 
-                              ? 'bg-emerald-950/10 border-emerald-900/20 text-gray-500' 
-                              : 'bg-white/[0.01] border-gray-800/60 text-gray-300 hover:border-gray-700'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 overflow-hidden mr-2">
-                            <span className="shrink-0">
-                              {topic.completed ? (
-                                <CheckCircle2 className="h-4.5 w-4.5 text-emerald-400" />
-                              ) : (
-                                <Circle className="h-4.5 w-4.5 text-gray-600 hover:text-blue-400" />
-                              )}
-                            </span>
-                            <span className={`truncate ${topic.completed ? 'line-through' : ''}`}>
-                              {topic.title}
-                            </span>
-                          </div>
-                          
-                          <span className="text-[9px] px-2 py-0.5 bg-black/30 border border-gray-850 rounded text-gray-500">
-                            {topic.day}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <div className="glass-panel border border-gray-800 rounded-3xl p-12 text-center text-xs text-gray-500 flex flex-col items-center justify-center space-y-4">
-            <div className="p-4 bg-gray-900 border border-gray-850 rounded-full">
-              <BookOpen className="h-10 w-10 text-gray-700 animate-float" />
-            </div>
-            <div className="space-y-1">
-              <h5 className="font-bold text-white text-sm">No Active Study Track Selected</h5>
-              <p className="max-w-xs leading-normal">Select an existing curriculum study plan from the list on the left, or configure the AI planner to generate a brand new study trajectory.</p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Custom Glassmorphic Delete Confirmation Modal */}
-      {isConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-modal-backdrop">
-          <div className="glass-panel border border-gray-800 bg-[#111B2D]/95 rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl animate-modal-content">
-            <h3 className="text-base font-bold text-white mb-2">Delete Study Plan?</h3>
-            <p className="text-xs text-gray-400 mb-6 leading-relaxed">This action cannot be undone.</p>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => {
-                  setPlanIdToDelete(null);
-                  setIsConfirmOpen(false);
-                }}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white bg-white/[0.02] border border-gray-805/80 hover:border-gray-700/60 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={executeDeletePlan}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow-lg shadow-red-950/20 transition cursor-pointer"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={isConfirmOpen}
+        title="Remove Study Curriculum?"
+        description="Are you sure you want to remove this study plan and its milestone records? This action cannot be undone."
+        confirmLabel="Remove Plan"
+        onConfirm={executeDeletePlan}
+        onCancel={() => {
+          setPlanIdToDelete(null);
+          setIsConfirmOpen(false);
+        }}
+      />
     </div>
   );
 }

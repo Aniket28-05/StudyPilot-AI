@@ -1,29 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../mockFirebase';
 import type { UserProfile } from '../mockFirebase';
-import { 
-  BookOpen, 
-  Clock, 
-  CheckCircle2, 
-  Edit3, 
-  Check, 
-  MapPin, 
-  GraduationCap, 
-  Sparkles,
-  Lock
+import PageHeader from '../components/ui/PageHeader';
+import BadgeIcon from '../components/ui/BadgeIcon';
+import { useToast } from '../components/ui/useToast';
+import {
+  BookOpen,
+  CheckCircle2,
+  Edit3,
+  Check,
+  MapPin,
+  GraduationCap,
+  Award,
+  Lock,
+  Target,
+  Flame,
 } from 'lucide-react';
 
 export default function Profile() {
+  const { showToast } = useToast();
   const [profile, setProfile] = useState<UserProfile>(db.getProfile());
   const [isEditing, setIsEditing] = useState(false);
-  
+
   // Edit form states
   const [name, setName] = useState(profile.name);
   const [fieldOfStudy, setFieldOfStudy] = useState(profile.fieldOfStudy);
   const [university, setUniversity] = useState(profile.university);
   const [dailyGoal, setDailyGoal] = useState(profile.dailyStudyGoal);
 
-  // Sync profile live
   useEffect(() => {
     const handleProfileUpdate = () => {
       const p = db.getProfile();
@@ -45,244 +49,317 @@ export default function Profile() {
       name,
       fieldOfStudy,
       university,
-      dailyStudyGoal: dailyGoal
+      dailyStudyGoal: dailyGoal,
     });
     setProfile(updated);
     setIsEditing(false);
 
-    // Dispatch profile update to sync across layout
     window.dispatchEvent(new Event('profile-updated'));
-    alert("Profile details updated successfully!");
+    showToast('Profile details updated successfully.', 'success');
   };
 
   const xpPercent = Math.min(100, Math.round((profile.xp / profile.targetXp) * 100));
 
-  // Compute statistics from LocalStorage arrays directly to make stats accurate
   const totalTasks = db.getTasks();
-  const completedTasksCount = totalTasks.filter(t => t.completed).length;
-  
-  const studyPlans = db.getPlans();
-  const completedPlanTopicsCount = studyPlans.reduce((acc, p) => acc + p.topics.filter(t => t.completed).length, 0);
+  const completedTasksCount = totalTasks.filter((t) => t.completed).length;
 
-  const mockLockedBadges = [
-    { id: 'b4', name: 'XP Overlord', icon: '🏆', description: 'Reach Level 10 Student status' },
-    { id: 'b5', name: 'Task Crusher', icon: '⚡', description: 'Complete 25 study checklist tasks' },
-    { id: 'b6', name: 'Perfect Planner', icon: '🛡️', description: 'Generate and complete 3 study curricula' }
+  const studyPlans = db.getPlans();
+  const completedPlanTopicsCount = studyPlans.reduce(
+    (acc, p) => acc + p.topics.filter((t) => t.completed).length,
+    0
+  );
+
+  const lockedBadges = [
+    { id: 'b4', name: 'XP Overlord', description: 'Attain Level 10 Student status' },
+    { id: 'b5', name: 'Task Crusher', description: 'Complete 25 academic checklist tasks' },
+    { id: 'b6', name: 'Curriculum Master', description: 'Complete 3 subject curricula' },
   ];
 
   return (
-    <div className="space-y-6">
-      
-      {/* Profile Overview Card */}
-      <div className="glass-panel border border-gray-800 rounded-3xl p-6 lg:p-8 relative overflow-hidden">
-        {/* Glow */}
-        <div className="absolute right-0 top-0 w-80 h-80 rounded-full bg-blue-600/5 blur-[90px] pointer-events-none"></div>
+    <div className="space-y-6 pb-8">
+      <PageHeader
+        title="Profile & Badges"
+        subtitle="Academic identity, study velocity, and earned honors."
+        badge={
+          <span className="editorial-pill editorial-pill-forest tabular-nums">
+            Level {profile.level} Scholar
+          </span>
+        }
+        actions={
+          <button
+            type="button"
+            onClick={() => setIsEditing(!isEditing)}
+            className="editorial-btn-secondary"
+          >
+            <Edit3 className="h-4 w-4 text-[#233D32]" />
+            <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
+          </button>
+        }
+      />
 
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 relative z-10">
-          
-          {/* Avatar and Main Info */}
-          <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-blue-600 to-blue-400 p-1">
-              <div className="w-full h-full rounded-full bg-[#111B2D] flex items-center justify-center font-extrabold text-white text-3xl">
-                {profile.name.charAt(0)}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-2xl font-extrabold text-white">{profile.name}</h3>
-              
-              <div className="space-y-1">
-                <span className="text-xs text-blue-400 font-semibold flex items-center justify-center md:justify-start gap-1.5">
-                  <GraduationCap className="h-4 w-4" />
-                  <span>{profile.fieldOfStudy}</span>
-                </span>
-                <span className="text-[10px] text-gray-500 font-medium flex items-center justify-center md:justify-start gap-1">
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>{profile.university}</span>
-                </span>
-              </div>
-            </div>
+      {/* Profile Identity Card */}
+      <section className="editorial-card p-6 lg:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 pb-6 border-b border-[var(--theme-border)]">
+          <div className="w-20 h-20 rounded-2xl bg-[#233D32] text-white flex items-center justify-center font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-3xl shrink-0">
+            {profile.name.charAt(0)}
           </div>
 
-          {/* Edit Profile Switcher */}
-          <div>
-            <button
-              onClick={() => setIsEditing(!isEditing)}
-              className="px-4 py-2.5 rounded-xl border border-gray-800 hover:border-blue-500/40 bg-white/[0.02] text-xs font-bold text-gray-300 hover:text-white flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
-            </button>
+          <div className="space-y-1.5">
+            <h2 className="text-xl lg:text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27]">
+              {profile.name}
+            </h2>
+
+            <div className="flex flex-wrap items-center gap-3 text-sm text-[#5B625A]">
+              <span className="flex items-center gap-1.5 font-medium text-[#233D32]">
+                <GraduationCap className="h-4 w-4" />
+                <span>{profile.fieldOfStudy}</span>
+              </span>
+              <span aria-hidden="true">&middot;</span>
+              <span className="flex items-center gap-1.5">
+                <MapPin className="h-4 w-4" />
+                <span>{profile.university}</span>
+              </span>
+            </div>
+
+            <span className="text-xs text-[#5B625A] block">{profile.email}</span>
           </div>
         </div>
 
-        {/* Editing Profile panel Form */}
+        {/* Inline Edit Form */}
         {isEditing && (
-          <form onSubmit={handleSave} className="mt-8 pt-6 border-t border-gray-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-fadeIn relative z-10">
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-gray-400">Full Name</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2 rounded-xl text-xs glass-input"
-              />
+          <form
+            onSubmit={handleSave}
+            className="pb-6 border-b border-[var(--theme-border)] space-y-4 animate-fade-in"
+          >
+            <h3 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-[#252A27]">
+              Edit Academic Details
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label htmlFor="profile-name" className="text-xs font-semibold text-[#5B625A] block">
+                  Full Name
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="editorial-input"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="profile-field" className="text-xs font-semibold text-[#5B625A] block">
+                  Field of Study
+                </label>
+                <input
+                  id="profile-field"
+                  type="text"
+                  required
+                  value={fieldOfStudy}
+                  onChange={(e) => setFieldOfStudy(e.target.value)}
+                  className="editorial-input"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="profile-uni" className="text-xs font-semibold text-[#5B625A] block">
+                  Institution / University
+                </label>
+                <input
+                  id="profile-uni"
+                  type="text"
+                  required
+                  value={university}
+                  onChange={(e) => setUniversity(e.target.value)}
+                  className="editorial-input"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="profile-goal" className="text-xs font-semibold text-[#5B625A] block">
+                  Daily Study Goal (Hours)
+                </label>
+                <input
+                  id="profile-goal"
+                  type="number"
+                  min={1}
+                  max={16}
+                  required
+                  value={dailyGoal}
+                  onChange={(e) => setDailyGoal(Number(e.target.value))}
+                  className="editorial-input tabular-nums"
+                />
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-gray-400">Field of Study</label>
-              <input
-                type="text"
-                required
-                value={fieldOfStudy}
-                onChange={(e) => setFieldOfStudy(e.target.value)}
-                className="w-full px-4 py-2 rounded-xl text-xs glass-input"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-gray-400">University</label>
-              <input
-                type="text"
-                required
-                value={university}
-                onChange={(e) => setUniversity(e.target.value)}
-                className="w-full px-4 py-2 rounded-xl text-xs glass-input"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-gray-400">Daily Study Goal (Hours)</label>
-              <input
-                type="number"
-                min={1}
-                max={15}
-                required
-                value={dailyGoal}
-                onChange={(e) => setDailyGoal(Number(e.target.value))}
-                className="w-full px-4 py-2 rounded-xl text-xs glass-input"
-              />
-            </div>
-
-            <div className="sm:col-span-2 pt-2">
+            <div className="flex justify-end gap-2.5 pt-1">
               <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition cursor-pointer"
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="editorial-btn-secondary"
               >
+                Cancel
+              </button>
+              <button type="submit" className="editorial-btn-primary">
                 <Check className="h-4 w-4" />
                 <span>Save Changes</span>
               </button>
             </div>
           </form>
         )}
-      </div>
 
-      {/* Gamification Level & XP Progress card */}
-      <div className="glass-panel border border-gray-800 rounded-3xl p-6">
-        <div className="flex justify-between items-center mb-4">
-          <div>
-            <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">Leveling Progression</span>
-            <h4 className="font-bold text-white tracking-wide mt-0.5">Experience & Level</h4>
+        {/* Level & XP Status */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="space-y-2">
+            <span className="text-xs font-bold text-[#5B625A] block">Experience Points</span>
+            <div className="flex items-baseline gap-2 tabular-nums">
+              <span className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27]">
+                {profile.xp}
+              </span>
+              <span className="text-xs text-[#5B625A]">
+                / {profile.targetXp} XP to Level {profile.level + 1}
+              </span>
+            </div>
+            <div className="w-full bg-[#E8E6DE] rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-[#233D32] h-full rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${xpPercent}%` }}
+              ></div>
+            </div>
           </div>
-          <span className="text-xs text-amber-300 font-bold bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl">
-            Lvl {profile.level} Student
-          </span>
+
+          <div className="space-y-1">
+            <span className="text-xs font-bold text-[#5B625A] block">Daily Target Commitment</span>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {profile.dailyStudyGoal} Hours
+            </div>
+            <span className="text-xs text-[#5B625A] block">Focus goal per 24-hour cycle</span>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-xs font-bold text-[#5B625A] block">Study Streak Status</span>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#A35733] flex items-center gap-2 tabular-nums">
+              <Flame className="h-5 w-5 text-[#D98C68]" />
+              <span>5 Days</span>
+            </div>
+            <span className="text-xs text-[#5B625A] block">Maintained consistent daily focus</span>
+          </div>
         </div>
+      </section>
 
-        {/* XP Progress slider */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs text-gray-400 font-semibold">
-            <span>XP: {profile.xp} / {profile.targetXp}</span>
-            <span>{xpPercent}% towards level {profile.level + 1}</span>
-          </div>
-          <div className="w-full bg-gray-950 rounded-full h-3.5 overflow-hidden border border-gray-900 p-0.5">
-            <div 
-              className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-500"
-              style={{ width: `${xpPercent}%` }}
-            ></div>
-          </div>
-          <p className="text-[9px] text-gray-550 leading-relaxed pt-1 flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-amber-400" />
-            <span>Complete Pomodoro sessions (+50 XP), solve tasks (+100 XP), and update study calendar events (+15 XP) to level up!</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Stats Cards Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        {/* Total Tasks Done */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-5 flex items-center gap-4">
-          <div className="p-3 bg-emerald-500/10 rounded-2xl text-emerald-400 border border-emerald-500/20">
+      {/* Academic Milestones Metrics */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="editorial-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[#233D32] shrink-0">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
-            <span className="text-2xl font-bold text-white block">{completedTasksCount}</span>
-            <span className="text-[9px] text-gray-500 uppercase font-bold tracking-wider">Completed Tasks</span>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {completedTasksCount}
+            </div>
+            <span className="text-xs text-[#5B625A] font-medium">Tasks Completed</span>
           </div>
         </div>
 
-        {/* Study Hours Completed */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-5 flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 rounded-2xl text-blue-400 border border-blue-500/20">
-            <Clock className="h-6 w-6" />
-          </div>
-          <div>
-            <span className="text-2xl font-bold text-white block">{profile.weeklyStudyHours.reduce((a,b)=>a+b, 0)} hrs</span>
-            <span className="text-[9px] text-gray-500 uppercase font-bold tracking-wider">Weekly Focus Time</span>
-          </div>
-        </div>
-
-        {/* Syllabus topics finished */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-5 flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 rounded-2xl text-blue-400 border border-blue-500/20">
+        <div className="editorial-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[#233D32] shrink-0">
             <BookOpen className="h-6 w-6" />
           </div>
           <div>
-            <span className="text-2xl font-bold text-white block">{completedPlanTopicsCount}</span>
-            <span className="text-[9px] text-gray-500 uppercase font-bold tracking-wider">Curriculum Items Checked</span>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {completedPlanTopicsCount}
+            </div>
+            <span className="text-xs text-[#5B625A] font-medium">
+              Curriculum Topics Mastered
+            </span>
           </div>
         </div>
-      </div>
 
-      {/* Badges Panel: Unlocked vs Locked */}
-      <div className="glass-panel border border-gray-800 rounded-3xl p-6">
-        <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-6 block border-b border-gray-850 pb-2">Academic Badge Accomplishments</span>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          
-          {/* Unlocked Badges */}
-          {profile.badges.map(badge => (
-            <div key={badge.id} className="p-4 rounded-2xl border border-blue-900/30 bg-blue-950/10 flex gap-4 items-center">
-              <div className="text-3xl p-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 animate-float shadow shadow-blue-500/10">
-                {badge.icon}
-              </div>
-              <div className="overflow-hidden">
-                <h5 className="font-bold text-xs text-white truncate">{badge.name}</h5>
-                <p className="text-[9px] text-gray-400 mt-0.5 leading-normal">{badge.description}</p>
-                <span className="text-[8px] text-blue-400 block mt-1">Unlocked {badge.unlockedAt}</span>
-              </div>
+        <div className="editorial-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[#A35733] shrink-0">
+            <Target className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {studyPlans.length}
             </div>
-          ))}
-
-          {/* Locked Badges */}
-          {mockLockedBadges.map(badge => (
-            <div key={badge.id} className="p-4 rounded-2xl border border-gray-900 bg-black/10 flex gap-4 items-center opacity-45 hover:opacity-75 transition">
-              <div className="text-3xl p-2.5 rounded-2xl bg-gray-900 border border-gray-800 text-gray-600 relative">
-                <Lock className="h-3.5 w-3.5 text-gray-500 absolute top-1 right-1" />
-                <span>{badge.icon}</span>
-              </div>
-              <div className="overflow-hidden">
-                <h5 className="font-bold text-xs text-gray-400 truncate">{badge.name}</h5>
-                <p className="text-[9px] text-gray-500 mt-0.5 leading-normal">{badge.description}</p>
-                <span className="text-[8px] text-gray-600 block mt-1">Status: Locked</span>
-              </div>
-            </div>
-          ))}
-
+            <span className="text-xs text-[#5B625A] font-medium">Active Study Tracks</span>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Scholastic Badges Showcase */}
+      <section className="editorial-card p-6 lg:p-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--theme-border)]">
+          <div>
+            <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base text-[#252A27]">
+              Academic Badges &amp; Honors
+            </h2>
+            <p className="text-xs text-[#5B625A] mt-0.5">
+              Recognitions awarded for study consistency, milestones, and focus endurance
+            </p>
+          </div>
+          <span className="editorial-pill editorial-pill-forest tabular-nums">
+            {profile.badges.length} Unlocked
+          </span>
+        </div>
+
+        {/* Unlocked Badges */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {profile.badges.map((badge) => (
+            <div
+              key={badge.id}
+              className="editorial-card-interactive p-5 bg-[var(--theme-surface-subtle)] space-y-3"
+            >
+              <div className="w-11 h-11 rounded-xl bg-white border border-[var(--theme-border)] flex items-center justify-center text-[#233D32]">
+                <BadgeIcon badgeId={badge.id} className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-[#252A27]">
+                    {badge.name}
+                  </h3>
+                  <Award className="h-3.5 w-3.5 text-[#233D32]" />
+                </div>
+                <p className="text-xs text-[#5B625A] mt-1 leading-relaxed">{badge.description}</p>
+              </div>
+              <span className="text-xs text-[#233D32] font-semibold block pt-2 border-t border-[var(--theme-border)]">
+                Unlocked {badge.unlockedAt}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Upcoming Accreditations */}
+        <div className="pt-4 border-t border-[var(--theme-border)] space-y-3">
+          <span className="text-xs font-bold text-[#5B625A] block">
+            Upcoming Accreditations ({lockedBadges.length})
+          </span>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {lockedBadges.map((badge) => (
+              <div
+                key={badge.id}
+                className="p-4 rounded-xl border border-[var(--theme-border)] bg-white space-y-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-9 h-9 rounded-lg bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[#5B625A]">
+                    <BadgeIcon badgeId={badge.id} className="h-4 w-4" />
+                  </div>
+                  <Lock className="h-3.5 w-3.5 text-[#5B625A]" aria-label="Locked" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-[#252A27]">{badge.name}</h4>
+                  <p className="text-xs text-[#5B625A] mt-0.5 leading-snug">{badge.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

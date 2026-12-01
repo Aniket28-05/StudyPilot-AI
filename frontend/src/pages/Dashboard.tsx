@@ -1,97 +1,122 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { db } from '../mockFirebase';
 import type { Task, CalendarEvent, UserProfile } from '../mockFirebase';
-import { 
-  Flame, 
-  Clock, 
-  Award, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  ArrowRight, 
-  Sparkles, 
-  ChevronRight, 
-  Plus, 
-  Zap 
+import { useToast } from '../components/ui/useToast';
+import {
+  Flame,
+  Clock,
+  Award,
+  Play,
+  Pause,
+  RotateCcw,
+  Sparkles,
+  ChevronRight,
+  Plus,
+  BookOpen,
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Circle,
+  TrendingUp,
+  Brain,
+  Target,
 } from 'lucide-react';
 
 export default function Dashboard() {
-  const navigate = useNavigate();
+  const { showToast } = useToast();
   const [profile, setProfile] = useState<UserProfile>(db.getProfile());
   const [tasks, setTasks] = useState<Task[]>([]);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [chartReady, setChartReady] = useState(false);
+  const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
   // Pomodoro timer state
   const [pomodoroMode, setPomodoroMode] = useState<'study' | 'break'>('study');
-  const [timeLeft, setTimeLeft] = useState(25 * 60); // 25 minutes in seconds
+  const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [timerActive, setTimerActive] = useState(false);
   const [pomodoroSessionsCompleted, setPomodoroSessionsCompleted] = useState(0);
 
-  // Daily AI Study Tip selection based on current day of week
   const studyTips = [
-    { title: "Active Recall", text: "Instead of passively re-reading slides, test your memory. Close the notebook and write down everything you remember. This strengthens retrieval pathways." },
-    { title: "Spaced Repetition", text: "Review topics 1 day, 3 days, and 7 days after learning. It prevents the forgetting curve from wiping out your progress." },
-    { title: "Feynman Technique", text: "Explain a concept to a 10-year-old in simple terms. If you struggle with the analogy, that is exactly where your understanding is weak." },
-    { title: "Interleaving Study", text: "Mix different subjects during a session. Studying math and biology in turns forces the brain to classify and compare patterns." },
-    { title: "Cognitive Offloading", text: "Don't store lists in your head. Write down tasks on the Smart To-Do list so you can focus 100% of your energy on studying." },
-    { title: "Ultradian Rhythm", text: "Your brain can only sustain peak focus for 90 minutes. Take a 15-minute screen-free break after every long block." }
+    {
+      title: 'Active Recall',
+      text: 'Instead of passively re-reading slides, test your memory. Close the notebook and write down everything you remember to strengthen retrieval pathways.',
+    },
+    {
+      title: 'Spaced Repetition',
+      text: 'Review topics 1 day, 3 days, and 7 days after learning. It prevents the forgetting curve from wiping out your progress.',
+    },
+    {
+      title: 'Feynman Technique',
+      text: 'Explain a concept to a beginner in simple terms. Wherever you struggle with the analogy is exactly where your understanding needs reinforcement.',
+    },
+    {
+      title: 'Interleaving Study',
+      text: 'Mix different subjects during a session. Alternating math and programming forces the brain to classify and compare patterns.',
+    },
+    {
+      title: 'Cognitive Offloading',
+      text: 'Keep task lists out of working memory. Record assignments on your Smart To-Do list so all energy goes toward deep comprehension.',
+    },
+    {
+      title: 'Ultradian Rhythm',
+      text: 'Focus peaks in 90-minute cycles. Take a 15-minute screen-free break after every extended study block.',
+    },
   ];
 
   const currentTip = studyTips[new Date().getDay() % studyTips.length];
 
   useEffect(() => {
-    // Load database values
     setTasks(db.getTasks());
     setEvents(db.getEvents());
 
-    // Sync profile
+    const rafId = window.requestAnimationFrame(() => {
+      setChartReady(true);
+    });
+
     const syncProfileData = () => {
       setProfile(db.getProfile());
     };
     window.addEventListener('profile-updated', syncProfileData);
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener('profile-updated', syncProfileData);
     };
   }, []);
 
-  // Pomodoro interval handler
+  const handleTimerComplete = useCallback(() => {
+    setTimerActive(false);
+    if (pomodoroMode === 'study') {
+      const updated = db.updateUserXp(50);
+      setProfile(updated);
+      window.dispatchEvent(new Event('profile-updated'));
+
+      showToast('Completed 25-minute focus session! +50 XP earned.', 'success');
+      setPomodoroSessionsCompleted((prev) => prev + 1);
+      setPomodoroMode('break');
+      setTimeLeft(5 * 60);
+    } else {
+      showToast('Break complete. Ready for your next focus block.', 'info');
+      setPomodoroMode('study');
+      setTimeLeft(25 * 60);
+    }
+  }, [pomodoroMode, showToast]);
+
   useEffect(() => {
-    let interval: any = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (timerActive && timeLeft > 0) {
       interval = setInterval(() => {
-        setTimeLeft((prevTime) => prevTime - 1);
+        setTimeLeft((prev) => prev - 1);
       }, 1000);
     } else if (timerActive && timeLeft === 0) {
       handleTimerComplete();
     }
-    return () => clearInterval(interval);
-  }, [timerActive, timeLeft]);
-
-  const handleTimerComplete = () => {
-    setTimerActive(false);
-    if (pomodoroMode === 'study') {
-      // Award XP
-      const updated = db.updateUserXp(50); // Completed study session
-      setProfile(updated);
-      
-      // Dispatch profile update event to sidebar
-      window.dispatchEvent(new Event('profile-updated'));
-
-      alert("Great job! You finished a 25-minute Pomodoro session and earned +50 XP! Take a short break.");
-      
-      setPomodoroSessionsCompleted(prev => prev + 1);
-      setPomodoroMode('break');
-      setTimeLeft(5 * 60); // 5 minute break
-    } else {
-      alert("Break is over! Time to focus.");
-      setPomodoroMode('study');
-      setTimeLeft(25 * 60);
-    }
-  };
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [timerActive, timeLeft, handleTimerComplete]);
 
   const toggleTimer = () => {
-    setTimerActive(!timerActive);
+    setTimerActive((prev) => !prev);
   };
 
   const resetTimer = () => {
@@ -105,275 +130,546 @@ export default function Dashboard() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Process data for dashboard
-  const uncompletedTasks = tasks.filter(t => !t.completed);
-  const urgentTasks = uncompletedTasks
+  const uncompletedTasks = tasks.filter((t) => !t.completed);
+  const completedTasks = tasks.filter((t) => t.completed);
+
+  const urgentTasks = [...uncompletedTasks]
     .sort((a, b) => {
       const priorityWeights = { High: 3, Medium: 2, Low: 1 };
       return priorityWeights[b.priority] - priorityWeights[a.priority];
     })
-    .slice(0, 3);
+    .slice(0, 4);
 
   const upcomingEvents = events
-    .filter(e => new Date(e.date) >= new Date(new Date().toDateString()))
+    .filter((e) => new Date(e.date) >= new Date(new Date().toDateString()))
     .sort((a, b) => new Date(`${a.date}T${a.time}`).getTime() - new Date(`${b.date}T${b.time}`).getTime())
-    .slice(0, 2);
+    .slice(0, 3);
 
   const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  
-  // Calculate average study hours
   const avgStudyHours = (profile.weeklyStudyHours.reduce((a, b) => a + b, 0) / 7).toFixed(1);
 
-  const handleTaskToggle = (taskId: string, completed: boolean) => {
-    const updated = db.updateTask(taskId, { completed });
-    setTasks(updated);
-    // Dispatch profile update to sync XP
-    window.dispatchEvent(new Event('profile-updated'));
-    setProfile(db.getProfile());
+  const handleTaskToggle = (task: Task) => {
+    if (completingTaskId === task.id) return;
+    setCompletingTaskId(task.id);
+
+    window.setTimeout(() => {
+      const updated = db.updateTask(task.id, { completed: true });
+      setTasks(updated);
+      setCompletingTaskId(null);
+      window.dispatchEvent(new Event('profile-updated'));
+      setProfile(db.getProfile());
+      showToast(`Completed "${task.title}" (+100 XP).`, 'success');
+    }, 240);
   };
 
+  // Pomodoro SVG Ring Geometry
+  const totalModeDuration = pomodoroMode === 'study' ? 25 * 60 : 5 * 60;
+  const timerProgress = Math.round(((totalModeDuration - timeLeft) / totalModeDuration) * 100);
+  const ringRadius = 78;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - timerProgress / 100);
+
   return (
-    <div className="space-y-6">
-      
+    <div className="space-y-6 pb-8">
       {/* Welcome Banner */}
-      <div className="glass-panel border border-blue-500/20 rounded-3xl p-6 lg:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-        
-        {/* Glow */}
-        <div className="absolute right-0 top-0 w-80 h-80 rounded-full bg-blue-600/10 blur-[90px] pointer-events-none"></div>
-        <div className="absolute left-[-50px] bottom-[-50px] w-64 h-64 rounded-full bg-blue-600/10 blur-[80px] pointer-events-none"></div>
+      <section className="editorial-card-forest p-6 lg:p-8">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-xs text-[#E9DFC9] font-semibold">
+              <Sparkles className="h-3.5 w-3.5 text-[#D98C68]" />
+              <span>Smart Student Workspace</span>
+            </div>
 
-        <div className="space-y-2 relative z-10 text-center md:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-xs font-semibold text-blue-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>AI Powered Student Hub</span>
+            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              Welcome back, {profile.name}
+            </h1>
+
+            <p className="text-sm text-white/85 leading-relaxed">
+              You have completed <strong className="text-white font-semibold">{completedTasks.length} tasks</strong> this
+              week. Your daily focus goal is{' '}
+              <span className="underline decoration-[#91A995] decoration-2 underline-offset-4">
+                {profile.dailyStudyGoal} hours
+              </span>
+              .
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/chat"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-white text-[#233D32] hover:bg-[#FAF8F3] font-['Plus_Jakarta_Sans',sans-serif] text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Brain className="h-4 w-4 text-[#233D32]" />
+                <span>Consult AI Coach</span>
+              </Link>
+              <Link
+                to="/planner"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-white font-['Plus_Jakarta_Sans',sans-serif] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <BookOpen className="h-4 w-4 text-[#E9DFC9]" />
+                <span>Review Study Plans</span>
+              </Link>
+            </div>
           </div>
-          <h3 className="text-2xl lg:text-3xl font-extrabold text-white">
-            Welcome back, {profile.name}!
-          </h3>
-          <p className="text-xs lg:text-sm text-gray-400 max-w-xl">
-            You completed <span className="text-blue-400 font-semibold">{tasks.filter(t => t.completed).length} tasks</span> this week. Complete tasks and focus sessions to keep your levels climbing!
-          </p>
-          
-          <div className="flex flex-wrap gap-3 justify-center md:justify-start pt-2">
-            <Link 
-              to="/chat" 
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-md shadow-blue-500/20 flex items-center gap-1.5 transition"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Ask AI Coach</span>
-            </Link>
-            <Link 
-              to="/planner" 
-              className="px-4 py-2 rounded-xl border border-gray-800 bg-white/[0.02] hover:bg-white/[0.05] text-xs font-semibold text-gray-300 transition"
-            >
-              Generate Study Plan
-            </Link>
+
+          {/* Streak & Level Quick Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 w-full lg:w-56 shrink-0">
+            <div className="bg-white/10 border border-white/15 p-3.5 rounded-2xl flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-[#D98C68]/20 border border-[#D98C68]/40 flex items-center justify-center shrink-0">
+                <Flame className="h-5 w-5 text-[#D98C68]" />
+              </div>
+              <div>
+                <div className="text-lg font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-white leading-none tabular-nums">
+                  5 Days
+                </div>
+                <span className="text-xs text-white/80 font-medium block mt-1">Active Streak</span>
+              </div>
+            </div>
+
+            <div className="bg-white/10 border border-white/15 p-3.5 rounded-2xl flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-[#91A995]/20 border border-[#91A995]/40 flex items-center justify-center shrink-0">
+                <Award className="h-5 w-5 text-[#91A995]" />
+              </div>
+              <div>
+                <div className="text-lg font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-white leading-none tabular-nums">
+                  Level {profile.level}
+                </div>
+                <span className="text-xs text-white/80 font-medium block mt-1 tabular-nums">
+                  {profile.xp} / {profile.targetXp} XP
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Metric Highlights Row */}
+      <section aria-label="Study metrics summary" className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="editorial-card p-5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-[#5B625A]">
+            <span className="text-xs font-semibold">Weekly Average</span>
+            <Clock className="h-4 w-4 text-[#233D32]" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {avgStudyHours}h
+            </div>
+            <span className="text-xs text-[#5B625A] mt-0.5 block">
+              Target: {profile.dailyStudyGoal}h/day
+            </span>
           </div>
         </div>
 
-        {/* Stats Grid Widget */}
-        <div className="grid grid-cols-2 gap-4 w-full md:w-auto shrink-0 relative z-10">
-          
-          {/* Study Streak Card */}
-          <div className="glass-panel-light p-4 rounded-2xl flex flex-col justify-between items-center text-center w-36 h-32 border border-gray-800">
-            <div className="p-2 bg-amber-500/10 rounded-xl text-amber-400 border border-amber-500/20">
-              <Flame className="h-5 w-5 animate-pulse" />
-            </div>
-            <div>
-              <span className="text-2xl font-bold text-white">5 Days</span>
-              <p className="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Study Streak</p>
-            </div>
+        <div className="editorial-card p-5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-[#5B625A]">
+            <span className="text-xs font-semibold">Tasks Done</span>
+            <CheckCircle2 className="h-4 w-4 text-[#233D32]" />
           </div>
-
-          {/* Level Badge Card */}
-          <div className="glass-panel-light p-4 rounded-2xl flex flex-col justify-between items-center text-center w-36 h-32 border border-gray-800">
-            <div className="p-2 bg-amber-500/10 rounded-xl text-amber-400 border border-amber-500/20">
-              <Award className="h-5 w-5" />
+          <div>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {completedTasks.length}{' '}
+              <span className="text-sm font-normal text-[#5B625A]">/ {tasks.length}</span>
             </div>
-            <div>
-              <span className="text-2xl font-bold text-white">Lvl {profile.level}</span>
-              <p className="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Academic Grade</p>
-            </div>
+            <span className="text-xs text-[#5B625A] mt-0.5 block tabular-nums">
+              {tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0}% completion
+            </span>
           </div>
         </div>
-      </div>
 
-      {/* Main Grid: Graph, Pomodoro, Tasks */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Left Column: Weekly study hours graph */}
-        <div className="lg:col-span-2 glass-panel border border-gray-800 rounded-3xl p-6 flex flex-col justify-between">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h4 className="font-bold text-white tracking-wide">Weekly Study Statistics</h4>
-              <p className="text-xs text-gray-500 mt-0.5">Average study time: {avgStudyHours}h / day</p>
+        <div className="editorial-card p-5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-[#5B625A]">
+            <span className="text-xs font-semibold">Upcoming Events</span>
+            <CalendarIcon className="h-4 w-4 text-[#A35733]" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              {upcomingEvents.length}
             </div>
-            <div className="flex items-center gap-1 bg-white/[0.02] border border-gray-800 px-3 py-1.5 rounded-xl text-[10px] font-bold text-gray-400">
-              <Clock className="h-3 w-3 text-blue-400" />
-              <span>Current Goal: {profile.dailyStudyGoal}h/day</span>
+            <span className="text-xs text-[#5B625A] mt-0.5 block">Scheduled ahead</span>
+          </div>
+        </div>
+
+        <div className="editorial-card p-5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-[#5B625A]">
+            <span className="text-xs font-semibold">Session XP</span>
+            <TrendingUp className="h-4 w-4 text-[#233D32]" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27] tabular-nums">
+              +{completedTasks.length * 100 + pomodoroSessionsCompleted * 50}
+            </div>
+            <span className="text-xs text-[#5B625A] mt-0.5 block">Earned from tasks &amp; focus</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Grid: Weekly Chart & Pomodoro Focus Station */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Weekly Study Allocation */}
+        <div className="lg:col-span-2 editorial-card p-6 flex flex-col justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-[var(--theme-border)]">
+            <div>
+              <h2 className="text-base font-bold text-[#252A27] font-['Plus_Jakarta_Sans',sans-serif]">
+                Weekly Study Allocation
+              </h2>
+              <p className="text-xs text-[#5B625A] mt-0.5">
+                Logged study hours compared against your {profile.dailyStudyGoal}h daily target.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] text-xs font-semibold text-[#233D32] tabular-nums">
+              <Target className="h-3.5 w-3.5 text-[#233D32]" />
+              <span>Goal: {profile.dailyStudyGoal}h/day</span>
             </div>
           </div>
 
-          {/* Styled HTML Bar Graph */}
-          <div className="flex-1 flex items-end justify-between gap-2.5 h-48 px-2">
+          <div className="flex items-end justify-between gap-2.5 sm:gap-3 h-52 px-1 sm:px-2 pt-4">
             {profile.weeklyStudyHours.map((hours, idx) => {
-              const heightPercent = Math.max(10, Math.min(100, (hours / 8) * 100)); // cap max at 8 hours for scale
+              const heightPercent = Math.max(12, Math.min(100, (hours / 8) * 100));
               const isGoalMet = hours >= profile.dailyStudyGoal;
 
               return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
-                  {/* Tooltip on hover */}
-                  <div className="opacity-0 group-hover:opacity-100 bg-gray-900 border border-gray-800 text-[9px] text-gray-200 px-2 py-0.5 rounded shadow-lg transition duration-200 pointer-events-none transform -translate-y-1">
-                    {hours} hrs
+                <div
+                  key={daysOfWeek[idx]}
+                  tabIndex={0}
+                  aria-label={`${daysOfWeek[idx]}: ${hours} hours studied`}
+                  className="flex-1 flex flex-col items-center gap-2 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32]"
+                >
+                  <div className="opacity-0 group-hover:opacity-100 group-focus:opacity-100 bg-[#233D32] text-white text-[11px] font-semibold px-2 py-0.5 rounded-md transition-opacity duration-150 pointer-events-none tabular-nums whitespace-nowrap">
+                    {hours}h
                   </div>
-                  {/* Bar */}
-                  <div className="w-full relative rounded-t-lg bg-gray-800/40 border border-gray-800/80 overflow-hidden h-36">
-                    <div 
-                      className={`absolute bottom-0 left-0 right-0 rounded-t-lg transition-all duration-500 ${
-                        isGoalMet 
-                          ? 'bg-gradient-to-t from-blue-600 to-blue-400 group-hover:from-blue-500 group-hover:to-blue-300' 
-                          : 'bg-gradient-to-t from-gray-700 to-gray-500 group-hover:from-gray-600 group-hover:to-gray-400'
+
+                  <div className="w-full bg-[#F4EFE6] rounded-t-xl h-36 flex items-end overflow-hidden p-1">
+                    <div
+                      className={`w-full rounded-t-lg transition-[height,background-color] duration-500 ease-out ${
+                        isGoalMet
+                          ? 'bg-[#233D32] group-hover:bg-[#304D3F]'
+                          : 'bg-[#91A995] group-hover:bg-[#7D9882]'
                       }`}
-                      style={{ height: `${heightPercent}%` }}
-                    >
-                      {/* Glow inside active bars */}
-                      {isGoalMet && (
-                        <div className="absolute top-0 inset-x-0 h-1 bg-white/20 animate-pulse"></div>
-                      )}
-                    </div>
+                      style={{
+                        height: chartReady ? `${heightPercent}%` : '0%',
+                        transitionDelay: `${idx * 40}ms`,
+                      }}
+                    ></div>
                   </div>
-                  {/* Day Label */}
-                  <span className={`text-[10px] font-semibold ${isGoalMet ? 'text-blue-400' : 'text-gray-500'}`}>
+
+                  <span
+                    className={`text-xs font-semibold ${
+                      isGoalMet ? 'text-[#233D32]' : 'text-[#5B625A]'
+                    }`}
+                  >
                     {daysOfWeek[idx]}
                   </span>
                 </div>
               );
             })}
           </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-5 pt-4 mt-3 border-t border-[var(--theme-border)] text-xs text-[#5B625A]">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#233D32]"></span>
+              <span>Goal Met (&ge; {profile.dailyStudyGoal}h)</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#91A995]"></span>
+              <span>In Progress</span>
+            </div>
+          </div>
         </div>
 
-        {/* Right Column: Pomodoro Focus Timer */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6 text-center flex flex-col justify-between min-h-[320px] relative overflow-hidden">
-          
-          {/* Animated gradient ring simulation on study */}
-          {timerActive && (
-            <div className="absolute inset-0 bg-blue-600/[0.01] pointer-events-none animate-pulse"></div>
-          )}
+        {/* Pomodoro Focus Station */}
+        <div className="editorial-card p-6 flex flex-col justify-between text-center">
+          <div>
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--theme-border)]">
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-[#233D32]" />
+                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-sm font-bold text-[#252A27]">
+                  Pomodoro Focus Station
+                </h2>
+              </div>
+              <span
+                className={`editorial-pill ${
+                  pomodoroMode === 'study' ? 'editorial-pill-forest' : 'editorial-pill-terracotta'
+                }`}
+              >
+                {pomodoroMode === 'study' ? 'Deep Work' : 'Rest Break'}
+              </span>
+            </div>
 
-          <div className="flex justify-between items-center border-b border-gray-800/60 pb-3">
-            <h4 className="font-bold text-white text-sm tracking-wide text-left flex items-center gap-1.5">
-              <Zap className="h-4 w-4 text-blue-400 animate-float" />
-              <span>Pomodoro Study Timer</span>
-            </h4>
-            <span className="text-[10px] text-gray-500 font-semibold">Done: {pomodoroSessionsCompleted}</span>
-          </div>
-
-          <div className="my-6">
-            {/* Timer Toggle buttons */}
-            <div className="inline-flex bg-[#111B2D] p-1 rounded-xl border border-gray-800 text-[10px] font-bold mb-5">
-              <button 
+            {/* Mode Selector Tabs */}
+            <div
+              role="tablist"
+              aria-label="Pomodoro timer mode"
+              className="flex p-1 bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] rounded-xl mb-5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={pomodoroMode === 'study'}
                 onClick={() => {
-                  setPomodoroMode('study');
                   setTimerActive(false);
+                  setPomodoroMode('study');
                   setTimeLeft(25 * 60);
                 }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${pomodoroMode === 'study' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                  pomodoroMode === 'study'
+                    ? 'bg-white text-[#233D32] shadow-xs'
+                    : 'text-[#5B625A] hover:text-[#252A27]'
+                }`}
               >
-                Focus Block (25m)
+                25m Focus
               </button>
-              <button 
+              <button
+                type="button"
+                role="tab"
+                aria-selected={pomodoroMode === 'break'}
                 onClick={() => {
-                  setPomodoroMode('break');
                   setTimerActive(false);
+                  setPomodoroMode('break');
                   setTimeLeft(5 * 60);
                 }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${pomodoroMode === 'break' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                  pomodoroMode === 'break'
+                    ? 'bg-white text-[#233D32] shadow-xs'
+                    : 'text-[#5B625A] hover:text-[#252A27]'
+                }`}
               >
-                Rest Break (5m)
+                5m Break
               </button>
             </div>
 
-            {/* Time Indicator */}
-            <div className="text-4xl font-extrabold text-white tracking-widest font-mono">
-              {formatTime(timeLeft)}
+            {/* SVG Circular Timer Display */}
+            <div className="my-3 flex flex-col items-center justify-center">
+              <div className="relative w-44 h-44 flex items-center justify-center">
+                <svg className="w-44 h-44 -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+                  <circle
+                    cx="90"
+                    cy="90"
+                    r={ringRadius}
+                    fill="#FAF8F3"
+                    stroke="#E8E6DE"
+                    strokeWidth="8"
+                  />
+                  <circle
+                    cx="90"
+                    cy="90"
+                    r={ringRadius}
+                    fill="none"
+                    stroke={pomodoroMode === 'study' ? '#233D32' : '#D98C68'}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="transition-[stroke-dashoffset] duration-300 ease-out"
+                  />
+                </svg>
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-3xl text-[#233D32] tracking-tight tabular-nums">
+                    {formatTime(timeLeft)}
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#5B625A] mt-1 tracking-wide uppercase">
+                    {timerActive ? (pomodoroMode === 'study' ? 'Focusing' : 'Recharging') : 'Ready'}
+                  </span>
+                  <span className="text-[11px] text-[#5B625A] font-medium mt-0.5 tabular-nums">
+                    {timerProgress}% elapsed
+                  </span>
+                </div>
+              </div>
             </div>
-            <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-wider font-bold">
-              {pomodoroMode === 'study' ? '🔒 Time to focus' : '☕ Relax & Recharge'}
-            </p>
           </div>
 
-          {/* Action controls */}
-          <div className="flex justify-center gap-4">
-            <button
-              onClick={resetTimer}
-              className="p-3 bg-white/[0.02] border border-gray-800 hover:border-gray-700 text-gray-400 hover:text-white rounded-2xl transition"
-              title="Reset timer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <button
-              onClick={toggleTimer}
-              className={`px-6 py-3 rounded-2xl font-bold flex items-center gap-1.5 shadow-lg transition hover:scale-[1.03] cursor-pointer text-xs ${
-                timerActive 
-                  ? 'bg-amber-600 hover:bg-amber-700 text-white' 
-                  : 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-500/20'
-              }`}
-            >
-              {timerActive ? (
-                <>
-                  <Pause className="h-3.5 w-3.5" />
-                  <span>Pause</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-3.5 w-3.5" />
-                  <span>Start Focus</span>
-                </>
-              )}
-            </button>
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTimer}
+                className={
+                  timerActive ? 'editorial-btn-secondary flex-1' : 'editorial-btn-primary flex-1'
+                }
+              >
+                {timerActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-white" />}
+                <span>{timerActive ? 'Pause Session' : `Start ${pomodoroMode === 'study' ? 'Focus (25m)' : 'Break (5m)'}`}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={resetTimer}
+                aria-label="Reset Pomodoro timer"
+                className="editorial-btn-secondary min-w-[42px] px-3"
+                title="Reset timer"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="text-xs text-[#5B625A] font-medium flex items-center justify-center gap-1.5">
+              <Award className="h-3.5 w-3.5 text-[#A35733]" />
+              <span>Earn +50 XP per completed focus block</span>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Second Row: Urgent To-Do and Upcoming Events, and AI Coach Tip */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Urgent To-Do Card */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6 flex flex-col justify-between">
+      {/* Two Column Section: Priority Tasks & Upcoming Schedule */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Urgent Study Tasks */}
+        <div className="editorial-card p-6 flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-800/60">
-              <h4 className="font-bold text-white text-sm">Urgent Tasks</h4>
-              <Link to="/todo" className="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-0.5">
-                <span>View All</span>
-                <ChevronRight className="h-3 w-3" />
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--theme-border)]">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#233D32]" />
+                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-[#252A27]">
+                  Priority Study Tasks
+                </h2>
+              </div>
+              <Link
+                to="/todo"
+                className="text-xs font-semibold text-[#233D32] hover:underline flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32]"
+              >
+                <span>View all ({uncompletedTasks.length})</span>
+                <ChevronRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            
+
             {urgentTasks.length === 0 ? (
-              <div className="py-6 text-center text-xs text-gray-500">
-                🎉 No pending tasks! All caught up.
+              <div className="py-8 text-center text-[#5B625A] text-sm">
+                No pending tasks! Add study goals to stay organized.
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {urgentTasks.map((task) => {
+                  const isCompleting = completingTaskId === task.id;
+                  return (
+                  <li
+                    key={task.id}
+                    className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-all duration-200 ${
+                      isCompleting
+                        ? 'bg-[#EBF0EC] border-[#91A995] opacity-75'
+                        : 'border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] hover:border-[#91A995] hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => handleTaskToggle(task)}
+                        aria-label={`Mark "${task.title}" complete`}
+                        className={`min-w-[40px] min-h-[40px] -ml-1 flex items-center justify-center rounded-lg transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32] ${
+                          isCompleting
+                            ? 'text-[#233D32] animate-check-pop'
+                            : 'text-[#5B625A] hover:text-[#233D32] hover:bg-white'
+                        }`}
+                        title="Mark complete"
+                      >
+                        {isCompleting ? (
+                          <CheckCircle2 className="h-5 w-5 text-[#233D32]" />
+                        ) : (
+                          <Circle className="h-5 w-5" />
+                        )}
+                      </button>
+                      <div className="min-w-0">
+                        <h3
+                          className={`text-sm font-semibold truncate transition-colors ${
+                            isCompleting ? 'line-through text-[#5B625A]' : 'text-[#252A27]'
+                          }`}
+                        >
+                          {task.title}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B625A] mt-0.5">
+                          <span className="font-medium text-[#233D32]">{task.subject}</span>
+                          <span aria-hidden="true">&middot;</span>
+                          <span className="tabular-nums">{task.duration} mins</span>
+                          <span aria-hidden="true">&middot;</span>
+                          <span>Due {task.dueDate}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`editorial-pill shrink-0 ${
+                        task.priority === 'High'
+                          ? 'editorial-pill-terracotta'
+                          : task.priority === 'Medium'
+                            ? 'editorial-pill-sand'
+                            : 'editorial-pill-sage'
+                      }`}
+                    >
+                      {task.priority}
+                    </span>
+                  </li>
+                );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="pt-4 mt-4 border-t border-[var(--theme-border)]">
+            <Link
+              to="/todo"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#233D32] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Create New Task</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Upcoming Academic Schedule */}
+        <div className="editorial-card p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--theme-border)]">
+              <div className="flex items-center gap-2">
+                <CalendarIcon className="h-4 w-4 text-[#A35733]" />
+                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-[#252A27]">
+                  Upcoming Academic Schedule
+                </h2>
+              </div>
+              <Link
+                to="/calendar"
+                className="text-xs font-semibold text-[#233D32] hover:underline flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32]"
+              >
+                <span>Full Calendar</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {upcomingEvents.length === 0 ? (
+              <div className="py-8 text-center text-[#5B625A] text-sm">
+                No upcoming events scheduled.
               </div>
             ) : (
               <div className="space-y-3">
-                {urgentTasks.map(task => (
-                  <div key={task.id} className="flex items-center justify-between p-3 rounded-xl bg-white/[0.01] border border-gray-800/40 text-xs">
-                    <div className="flex items-center gap-2.5 overflow-hidden">
-                      <input 
-                        type="checkbox" 
-                        checked={task.completed} 
-                        onChange={() => handleTaskToggle(task.id, !task.completed)}
-                        className="rounded border-gray-800 text-blue-600 focus:ring-blue-500/50 bg-black h-4 w-4 cursor-pointer"
-                      />
-                      <span className="text-gray-300 truncate font-medium">{task.title}</span>
+                {upcomingEvents.map((evt) => (
+                  <div
+                    key={evt.id}
+                    className="p-3.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-white border border-[var(--theme-border)] flex flex-col items-center justify-center shrink-0">
+                        <span className="text-[10px] font-bold text-[#5B625A] uppercase leading-none">
+                          {new Date(evt.date).toLocaleDateString('en-US', { weekday: 'short' })}
+                        </span>
+                        <span className="text-sm font-extrabold text-[#233D32] leading-tight mt-0.5 tabular-nums">
+                          {new Date(evt.date).getDate()}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-[#252A27] truncate">{evt.title}</h3>
+                        <p className="text-xs text-[#5B625A] mt-0.5 truncate">
+                          {evt.time} ({evt.duration} mins)
+                          {evt.description ? ` · ${evt.description}` : ''}
+                        </p>
+                      </div>
                     </div>
-                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded border ${
-                      task.priority === 'High' 
-                        ? 'bg-red-950/30 text-red-400 border-red-900/20' 
-                        : task.priority === 'Medium'
-                          ? 'bg-blue-950/30 text-blue-400 border-blue-900/20'
-                          : 'bg-gray-900 text-gray-400 border-gray-800'
-                    }`}>
-                      {task.priority}
+
+                    <span
+                      className={`editorial-pill capitalize shrink-0 ${
+                        evt.type === 'exam'
+                          ? 'editorial-pill-terracotta'
+                          : evt.type === 'class'
+                            ? 'editorial-pill-forest'
+                            : 'editorial-pill-sand'
+                      }`}
+                    >
+                      {evt.type}
                     </span>
                   </div>
                 ))}
@@ -381,90 +677,21 @@ export default function Dashboard() {
             )}
           </div>
 
-          <div className="pt-4 border-t border-gray-900 mt-4">
-            <Link 
-              to="/todo" 
-              className="w-full py-2 bg-white/[0.02] border border-gray-800 hover:border-gray-700 text-xs text-gray-400 hover:text-white font-semibold flex items-center justify-center gap-1.5 rounded-xl transition"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Create New Task</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Upcoming Calendar Events Card */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6 flex flex-col justify-between">
-          <div>
-            <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-800/60">
-              <h4 className="font-bold text-white text-sm">Next Study Sessions</h4>
-              <Link to="/calendar" className="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-0.5">
-                <span>Calendar</span>
-                <ChevronRight className="h-3 w-3" />
-              </Link>
+          <div className="p-4 mt-4 rounded-xl bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-[#EBF0EC] text-[#233D32] shrink-0">
+              <Brain className="h-4 w-4" />
             </div>
-            
-            {upcomingEvents.length === 0 ? (
-              <div className="py-6 text-center text-xs text-gray-500">
-                📅 No events scheduled this week.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {upcomingEvents.map(event => (
-                  <div key={event.id} className="p-3 rounded-xl bg-white/[0.01] border border-gray-800/40 text-xs flex gap-3 items-center">
-                    <div className="text-center p-2 rounded-lg bg-blue-950/20 border border-blue-900/20 w-12 shrink-0">
-                      <span className="text-[10px] text-blue-400 block font-bold uppercase">{event.time}</span>
-                    </div>
-                    <div className="overflow-hidden">
-                      <h5 className="font-semibold text-gray-200 truncate">{event.title}</h5>
-                      <span className="text-[9px] text-gray-500 block mt-0.5">{event.date} &middot; {event.description}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-gray-900 mt-4">
-            <Link 
-              to="/calendar" 
-              className="w-full py-2 bg-white/[0.02] border border-gray-800 hover:border-gray-700 text-xs text-gray-400 hover:text-white font-semibold flex items-center justify-center gap-1.5 rounded-xl transition"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Schedule Event</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* AI Tip of the Day Card */}
-        <div className="glass-panel border border-gray-800 rounded-3xl p-6 bg-gradient-to-br from-blue-950/20 to-slate-900/20 flex flex-col justify-between border-blue-900/30">
-          <div>
-            <div className="flex items-center gap-2 border-b border-gray-800/60 pb-3 mb-4">
-              <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                <Sparkles className="h-4 w-4 animate-float" />
-              </div>
-              <h4 className="font-bold text-white text-sm">AI Coach Tip of the Day</h4>
-            </div>
-            
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-blue-300">{currentTip.title}</span>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                {currentTip.text}
+            <div>
+              <span className="text-xs font-bold text-[#5B625A] block">
+                Study Method of the Day &middot; {currentTip.title}
+              </span>
+              <p className="text-sm text-[#252A27] mt-1 leading-relaxed">
+                &ldquo;{currentTip.text}&rdquo;
               </p>
             </div>
           </div>
-
-          <div className="pt-4 border-t border-gray-900/60 mt-4 text-center">
-            <button 
-              onClick={() => navigate('/chat')}
-              className="text-xs font-bold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition"
-            >
-              <span>Learn how with AI Chat</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
         </div>
-
-      </div>
+      </section>
     </div>
   );
 }

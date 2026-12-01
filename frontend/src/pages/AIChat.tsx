@@ -1,16 +1,88 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../mockFirebase';
 import type { ChatSession, ChatMessage } from '../mockFirebase';
-import { 
-  Send, 
-  Plus, 
-  Trash2, 
-  User as UserIcon, 
-  Bot, 
-  GraduationCap, 
+import PageHeader from '../components/ui/PageHeader';
+import {
+  Send,
+  Plus,
+  Trash2,
+  GraduationCap,
   Coffee,
-  Brain
+  Brain,
+  Sparkles,
+  ChevronRight,
+  PanelLeft,
+  X,
 } from 'lucide-react';
+
+function formatInlineMarkdown(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\*\*.*?\*\*|\*.*?\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-[#233D32]">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {token.slice(1, -1)}
+        </em>
+      );
+    }
+    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded bg-white border border-[#E8E6DE] font-mono text-xs text-[#233D32]"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return token;
+  });
+}
+
+function renderFormattedContent(content: string): React.ReactNode {
+  const blocks = content.split(/```/);
+  return (
+    <div className="space-y-2.5 text-sm leading-relaxed">
+      {blocks.map((block, bIdx) => {
+        if (bIdx % 2 === 1) {
+          const cleanCode = block.replace(/^[a-zA-Z0-9_-]+\n/, '').trim();
+          return (
+            <pre
+              key={bIdx}
+              className="my-2 p-3.5 bg-white border border-[#E8E6DE] rounded-xl font-mono text-xs text-[#233D32] overflow-x-auto leading-relaxed"
+            >
+              <code>{cleanCode}</code>
+            </pre>
+          );
+        }
+
+        const lines = block.split('\n');
+        return lines.map((line, lIdx) => {
+          const trimmed = line.trim();
+          if (!trimmed) return <div key={`${bIdx}-${lIdx}`} className="h-1" />;
+
+          if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+            return (
+              <div key={`${bIdx}-${lIdx}`} className="flex items-start gap-2 pl-2">
+                <span className="text-[#233D32] font-bold mt-0.5">&bull;</span>
+                <span>{formatInlineMarkdown(trimmed.slice(2))}</span>
+              </div>
+            );
+          }
+
+          return <p key={`${bIdx}-${lIdx}`}>{formatInlineMarkdown(line)}</p>;
+        });
+      })}
+    </div>
+  );
+}
 
 export default function AIChat() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -19,10 +91,10 @@ export default function AIChat() {
   const [inputText, setInputText] = useState('');
   const [persona, setPersona] = useState<'coach' | 'buddy' | 'scholar'>('coach');
   const [loading, setLoading] = useState(false);
+  const [mobileSessionsOpen, setMobileSessionsOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Initialize and load chat sessions
   useEffect(() => {
     const list = db.getChats();
     setSessions(list);
@@ -33,10 +105,9 @@ export default function AIChat() {
     }
   }, []);
 
-  // Reload messages when active session changes
   useEffect(() => {
     if (activeSessionId) {
-      const active = sessions.find(s => s.id === activeSessionId);
+      const active = sessions.find((s) => s.id === activeSessionId);
       if (active) {
         setMessages(active.messages);
         setPersona(active.persona);
@@ -46,7 +117,6 @@ export default function AIChat() {
     }
   }, [activeSessionId, sessions]);
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     const timer = setTimeout(() => {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -64,20 +134,20 @@ export default function AIChat() {
   const handleCreateNewChat = () => {
     const titles = {
       coach: 'AI Study Coaching Session',
-      buddy: 'Study Buddy Chat',
-      scholar: 'Rigorous Academic Proofs'
+      buddy: 'Study Buddy Discussion',
+      scholar: 'Rigorous Academic Proofs',
     };
     const newChat = db.createChat(titles[persona], persona);
     setSessions(db.getChats());
     setActiveSessionId(newChat.id);
+    setMobileSessionsOpen(false);
   };
 
-  const handleDeleteChat = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    const chats = db.getChats().filter(c => c.id !== id);
+  const handleDeleteChat = (id: string) => {
+    const chats = db.getChats().filter((c) => c.id !== id);
     localStorage.setItem('study_pilot_chats', JSON.stringify(chats));
     setSessions(chats);
-    
+
     if (activeSessionId === id) {
       if (chats.length > 0) {
         setActiveSessionId(chats[0].id);
@@ -90,30 +160,27 @@ export default function AIChat() {
 
   const handleSendMessage = async (e?: React.FormEvent, customText?: string) => {
     if (e) e.preventDefault();
-    
+
     const textToSend = customText || inputText;
     if (!textToSend.trim() || !activeSessionId) return;
 
     if (!customText) setInputText('');
 
-    // 1. Add User Message
     const updatedSession = db.addMessage(activeSessionId, textToSend, 'user');
     setSessions(db.getChats());
     setMessages(updatedSession.messages);
     setLoading(true);
 
-    // Award user some XP for asking question
     db.updateUserXp(5);
     window.dispatchEvent(new Event('profile-updated'));
 
-    // 2. Generate AI Response
     try {
       const aiReply = await db.generateAIResponse(activeSessionId, textToSend, persona);
       const finalSession = db.addMessage(activeSessionId, aiReply, 'assistant');
       setSessions(db.getChats());
       setMessages(finalSession.messages);
     } catch (err) {
-      console.error("AI chat error", err);
+      console.error('AI chat error', err);
     } finally {
       setLoading(false);
     }
@@ -123,258 +190,394 @@ export default function AIChat() {
     handleSendMessage(undefined, prompt);
   };
 
-  const activeSession = sessions.find(s => s.id === activeSessionId);
+  const activeSession = sessions.find((s) => s.id === activeSessionId);
 
   const personaDetails = {
     coach: {
-      title: 'AI Study Coach',
-      desc: 'Adaptable guide focusing on planning, testing, and memory techniques.',
+      title: 'Coach',
+      fullName: 'AI Study Coach',
+      desc: 'Structured, strategic learning, memory techniques and milestone planning.',
       icon: Brain,
-      bgColor: 'bg-blue-950/40 border-blue-800/40 text-blue-400',
-      tagline: 'Focused on structured, strategic learning methods.'
+      pillStyle: 'editorial-pill-forest',
     },
     buddy: {
-      title: 'Study Buddy',
-      desc: 'Casual motivator emphasizing breaks, mental pacing, and simple terms.',
+      title: 'Buddy',
+      fullName: 'Encouraging Study Buddy',
+      desc: 'Approachable, simple explanations, pacing advice and friendly motivation.',
       icon: Coffee,
-      bgColor: 'bg-amber-950/40 border-amber-800/40 text-amber-400',
-      tagline: 'Casual support, active listening, and breaks advisor.'
+      pillStyle: 'editorial-pill-terracotta',
     },
     scholar: {
-      title: 'Rigorous Scholar',
-      desc: 'High-level tutor analyzing code syntax, math derivations, and research papers.',
+      title: 'Scholar',
+      fullName: 'Rigorous Scholar',
+      desc: 'Formal definitions, mathematical proofs, system architecture and derivations.',
       icon: GraduationCap,
-      bgColor: 'bg-blue-950/40 border-blue-800/40 text-blue-400',
-      tagline: 'Formal, technical definitions and step-by-step proofs.'
-    }
+      pillStyle: 'editorial-pill-sand',
+    },
   };
 
   const presetChips = [
-    "Explain recursion like I'm 5",
-    "Suggest a Pomodoro breaks schedule",
-    "Derivative of f(x) = 5x^3 - 4x",
-    "What are Feynman technique steps?"
+    'Explain recursion with a simple example',
+    'What is the difference between SQL JOINs?',
+    'How does the Feynman technique work?',
+    'ACID properties in database transactions',
+    'Best way to avoid procrastination today',
   ];
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[calc(100vh-140px)] min-h-[500px]">
-      
-      {/* Sidebar - Sessions & Personas */}
-      <div className="lg:col-span-1 flex flex-col justify-between h-full bg-white/[0.01] border border-gray-800/60 rounded-3xl p-4 overflow-hidden">
-        <div className="space-y-5 overflow-hidden flex flex-col h-full">
-          
-          {/* Persona selector */}
-          <div>
-            <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-2.5 block">AI Coach Persona</span>
-            <div className="grid grid-cols-3 gap-2">
-              {(Object.keys(personaDetails) as Array<keyof typeof personaDetails>).map((key) => {
-                const item = personaDetails[key];
-                const Icon = item.icon;
-                const isSelected = persona === key;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => {
-                      setPersona(key);
-                      // If there is an active session, let's update its persona or create new
-                      if (activeSessionId) {
-                        const chats = db.getChats().map(c => {
-                          if (c.id === activeSessionId) return { ...c, persona: key };
-                          return c;
-                        });
-                        localStorage.setItem('study_pilot_chats', JSON.stringify(chats));
-                        setSessions(chats);
-                      }
-                    }}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer ${
-                      isSelected 
-                        ? 'bg-blue-600/20 border-blue-500 text-blue-300 shadow-lg' 
-                        : 'border-gray-800 hover:border-gray-700 text-gray-400 hover:text-gray-200 bg-black/20'
-                    }`}
-                    title={item.desc}
-                  >
-                    <Icon className="h-4.5 w-4.5 mb-1" />
-                    <span className="text-[9px] font-bold truncate w-full">{item.title.split(' ')[1] || item.title}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+  const handlePersonaChange = (key: 'coach' | 'buddy' | 'scholar') => {
+    setPersona(key);
+    if (activeSessionId) {
+      const chats = db.getChats().map((c) => {
+        if (c.id === activeSessionId) return { ...c, persona: key };
+        return c;
+      });
+      localStorage.setItem('study_pilot_chats', JSON.stringify(chats));
+      setSessions(chats);
+    }
+  };
 
-          {/* New Chat Button */}
-          <button
-            onClick={handleCreateNewChat}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-md rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New Chat Session</span>
-          </button>
-
-          {/* Session List */}
-          <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-            <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-1 block">Chat History</span>
-            {sessions.length === 0 ? (
-              <p className="text-[11px] text-gray-600 text-center py-4">No sessions created yet.</p>
-            ) : (
-              sessions.map(s => {
-                const isActive = s.id === activeSessionId;
-                const PersonaIcon = personaDetails[s.persona]?.icon || Bot;
-                return (
-                  <div
-                    key={s.id}
-                    onClick={() => setActiveSessionId(s.id)}
-                    className={`group flex items-center justify-between p-3 rounded-xl border transition cursor-pointer ${
-                      isActive 
-                        ? 'bg-white/[0.04] border-blue-500/30 text-white' 
-                        : 'border-transparent text-gray-400 hover:bg-white/[0.02] hover:text-gray-200'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 overflow-hidden mr-2">
-                      <PersonaIcon className={`h-4 w-4 shrink-0 ${isActive ? 'text-blue-400' : 'text-gray-500'}`} />
-                      <span className="text-xs truncate font-medium">{s.title}</span>
-                    </div>
-                    <button
-                      onClick={(e) => handleDeleteChat(e, s.id)}
-                      className="opacity-0 group-hover:opacity-100 hover:text-red-400 p-1 text-gray-500 transition rounded hover:bg-white/[0.05]"
-                      title="Delete chat"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                );
-              })
-            )}
-          </div>
+  const renderSidebarPanel = () => (
+    <div className="flex flex-col h-full space-y-5 overflow-hidden">
+      {/* Persona Selection */}
+      <div>
+        <div className="flex items-center justify-between mb-2.5">
+          <span className="text-xs font-bold text-[#5B625A]">Learning Persona</span>
+          <span className={`editorial-pill ${personaDetails[persona].pillStyle}`}>Active</span>
         </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {(Object.keys(personaDetails) as Array<keyof typeof personaDetails>).map((key) => {
+            const item = personaDetails[key];
+            const Icon = item.icon;
+            const isSelected = persona === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handlePersonaChange(key)}
+                aria-pressed={isSelected}
+                className={`flex flex-col items-center justify-center p-2.5 min-h-[58px] rounded-xl border text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32] ${
+                  isSelected
+                    ? 'bg-[#233D32] text-white border-[#233D32]'
+                    : 'bg-[var(--theme-surface-subtle)] border-[var(--theme-border)] text-[#5B625A] hover:text-[#252A27] hover:border-[#91A995]'
+                }`}
+                title={item.desc}
+              >
+                <Icon className={`h-4 w-4 mb-1 ${isSelected ? 'text-white' : 'text-[#233D32]'}`} />
+                <span className="text-xs font-semibold truncate w-full">{item.title}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-xs text-[#5B625A] mt-2 leading-relaxed">{personaDetails[persona].desc}</p>
       </div>
 
-      {/* Chat Display Panel */}
-      <div className="lg:col-span-3 flex flex-col justify-between bg-white/[0.01] border border-gray-800/60 rounded-3xl overflow-hidden h-full relative">
-        
-        {/* Active Session info header */}
-        <div className="p-4 border-b border-gray-800 flex items-center gap-3 bg-black/15">
-          {activeSession ? (
-            <>
-              <div className={`p-2 rounded-xl ${personaDetails[persona].bgColor}`}>
-                {React.createElement(personaDetails[persona].icon, { className: 'h-4 w-4' })}
-              </div>
-              <div>
-                <h4 className="font-bold text-sm text-white">{activeSession.title}</h4>
-                <p className="text-[10px] text-gray-400 mt-0.5">{personaDetails[persona].tagline}</p>
-              </div>
-            </>
-          ) : (
-            <div className="text-xs text-gray-400">Select or create a chat to begin</div>
-          )}
-        </div>
+      {/* New Chat Button */}
+      <button type="button" onClick={handleCreateNewChat} className="editorial-btn-primary w-full">
+        <Plus className="h-4 w-4" />
+        <span>New Discussion</span>
+      </button>
 
-        {/* Message bubble track */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
-              <div className="p-3 bg-blue-600/10 border border-blue-500/20 text-blue-400 rounded-2xl animate-float">
-                <Bot className="h-8 w-8" />
-              </div>
-              <div className="space-y-1">
-                <h5 className="font-bold text-white text-sm">Initiate Chat Session</h5>
-                <p className="text-xs text-gray-500 max-w-xs leading-normal">
-                  Ask StudyPilot AI questions, verify coding syntax, request math formulas, or build outlines.
-                </p>
-              </div>
+      {/* Sessions List */}
+      <div className="flex-1 flex flex-col min-h-0 pt-3 border-t border-[var(--theme-border)]">
+        <span className="text-xs font-bold text-[#5B625A] mb-2 block">
+          Recent Conversations ({sessions.length})
+        </span>
+
+        <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
+          {sessions.length === 0 ? (
+            <div className="text-center py-8 text-[#5B625A] text-xs">
+              No previous conversations. Start a new session above.
             </div>
           ) : (
-            messages.map((m) => {
-              const isUser = m.role === 'user';
-              return (
-                <div key={m.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fadeIn`}>
-                  <div className={`flex items-start gap-2.5 max-w-[85%] ${isUser ? 'flex-row-reverse' : ''}`}>
-                    {/* Avatar */}
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border text-xs font-bold ${
-                      isUser 
-                        ? 'bg-blue-950 text-blue-400 border-blue-900' 
-                        : personaDetails[persona].bgColor
-                    }`}>
-                      {isUser ? <UserIcon className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5 text-inherit" />}
-                    </div>
+            sessions.map((chat) => {
+              const isActive = chat.id === activeSessionId;
+              const Icon = personaDetails[chat.persona]?.icon || Brain;
 
-                    {/* Bubble Content */}
-                    <div className={`p-3.5 rounded-2xl text-xs leading-relaxed border ${
-                      isUser 
-                        ? 'bg-gradient-to-tr from-blue-600 to-blue-500 border-blue-500/20 text-white shadow-md' 
-                        : 'bg-white/[0.02] border-gray-800/80 text-gray-200'
-                    }`}>
-                      {/* Formatted Text rendering (support formatting lists and equations simple styles) */}
-                      <p className="whitespace-pre-line">
-                        {m.content}
-                      </p>
-                      <span className="text-[9px] block text-right mt-1.5 opacity-60">
-                        {m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                      </span>
-                    </div>
-                  </div>
+              return (
+                <div
+                  key={chat.id}
+                  className={`group flex items-center gap-1 rounded-xl border transition-colors ${
+                    isActive
+                      ? 'bg-[var(--theme-surface-subtle)] border-[#233D32]'
+                      : 'bg-white border-transparent hover:bg-[var(--theme-surface-subtle)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSessionId(chat.id);
+                      setMobileSessionsOpen(false);
+                    }}
+                    className={`flex-1 flex items-center gap-2.5 p-2.5 min-h-[40px] min-w-0 text-left text-xs cursor-pointer rounded-l-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32] ${
+                      isActive ? 'text-[#252A27] font-semibold' : 'text-[#5B625A] hover:text-[#252A27]'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-[#233D32]' : 'text-[#5B625A]'}`}
+                    />
+                    <span className="truncate">{chat.title}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteChat(chat.id)}
+                    aria-label={`Delete ${chat.title}`}
+                    className="min-w-[36px] min-h-[36px] mr-1 flex items-center justify-center rounded-lg text-[#5B625A] hover:text-[#A35733] hover:bg-[#FAF1EC] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A35733]"
+                    title="Delete chat session"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               );
             })
           )}
+        </div>
+      </div>
+    </div>
+  );
 
-          {/* Loader bubble */}
-          {loading && (
-            <div className="flex justify-start animate-pulse">
-              <div className="flex items-start gap-2.5 max-w-[85%]">
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border text-xs ${personaDetails[persona].bgColor}`}>
-                  <Bot className="h-3.5 w-3.5" />
-                </div>
-                <div className="p-3.5 rounded-2xl text-xs bg-white/[0.02] border border-gray-800/80 text-gray-400 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                  <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
-                </div>
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="AI Chat Assist"
+        subtitle="Conversational academic coaching tailored to your chosen learning persona."
+        badge={<span className="editorial-pill editorial-pill-forest">+5 XP per question</span>}
+        actions={
+          <button
+            type="button"
+            onClick={() => setMobileSessionsOpen(!mobileSessionsOpen)}
+            className="editorial-btn-secondary lg:hidden"
+          >
+            <PanelLeft className="h-4 w-4" />
+            <span>Sessions ({sessions.length})</span>
+          </button>
+        }
+      />
+
+      {/* Mobile Collapsible Sessions Panel — Selective Glassmorphism */}
+      {mobileSessionsOpen && (
+        <div className="lg:hidden editorial-glass-surface border rounded-2xl p-4 shadow-lg animate-popover">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--theme-border)]">
+            <span className="text-sm font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27]">
+              Personas &amp; Sessions
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileSessionsOpen(false)}
+              aria-label="Close sessions panel"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#5B625A] hover:text-[#252A27] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          {renderSidebarPanel()}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:h-[calc(100vh-230px)] lg:min-h-[540px]">
+        {/* Desktop Sidebar */}
+        <aside className="hidden lg:flex lg:col-span-1 editorial-card p-4 flex-col justify-between h-full overflow-hidden">
+          {renderSidebarPanel()}
+        </aside>
+
+        {/* Right Column: Chat Workspace */}
+        <div className="lg:col-span-3 editorial-card flex flex-col min-h-[520px] lg:h-full overflow-hidden">
+          {/* Chat Top Banner */}
+          <div className="p-4 sm:px-6 border-b border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#233D32] text-white flex items-center justify-center shrink-0">
+                {React.createElement(personaDetails[persona].icon, { className: 'h-4 w-4' })}
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-[#252A27] truncate">
+                  {activeSession ? activeSession.title : 'StudyPilot AI Conversation'}
+                </h2>
+                <p className="text-xs text-[#5B625A] truncate">
+                  Persona:{' '}
+                  <strong className="text-[#233D32] font-semibold">
+                    {personaDetails[persona].fullName}
+                  </strong>
+                </p>
               </div>
             </div>
-          )}
 
-          <div ref={messagesEndRef} />
-        </div>
+            <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[#233D32] bg-[#EBF0EC] px-3 py-1 rounded-full border border-[#D1DFD4] shrink-0">
+              <Sparkles className="h-3.5 w-3.5 text-[#233D32]" />
+              <span>Active Tutor</span>
+            </div>
+          </div>
 
-        {/* Input box + Chips */}
-        <div className="p-4 border-t border-gray-800 bg-black/10 space-y-3">
-          
-          {/* Quick chip suggestions */}
-          {messages.length < 4 && (
-            <div className="flex flex-wrap gap-2">
-              {presetChips.map(chip => (
+          {/* Message Stream */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-white">
+            {messages.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 max-w-lg mx-auto space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] flex items-center justify-center text-[#233D32]">
+                  <Brain className="h-6 w-6" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base text-[#252A27]">
+                    How can I help you study today?
+                  </h3>
+                  <p className="text-sm text-[#5B625A] leading-relaxed">
+                    Ask me to break down difficult concepts, run practice quizzes, or advise on
+                    time management.
+                  </p>
+                </div>
+
+                {activeSessionId ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full pt-2">
+                    {presetChips.slice(0, 4).map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => handleChipClick(chip)}
+                        className="p-3 min-h-[44px] text-left rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] hover:border-[#91A995] hover:bg-white text-xs text-[#252A27] transition-colors font-medium flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span className="truncate">{chip}</span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#5B625A] shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleCreateNewChat}
+                    className="editorial-btn-primary"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Start New Discussion</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              messages.map((msg) => {
+                const isAssistant = msg.role === 'assistant';
+                const Icon = isAssistant ? personaDetails[persona].icon : null;
+
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex items-start gap-3 animate-fade-in ${isAssistant ? '' : 'flex-row-reverse'}`}
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                        isAssistant
+                          ? 'bg-[#233D32] text-white'
+                          : 'bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] text-[#252A27] font-bold text-xs'
+                      }`}
+                    >
+                      {isAssistant && Icon ? <Icon className="h-4 w-4" /> : 'You'}
+                    </div>
+
+                    <div
+                      className={`max-w-[85%] lg:max-w-[75%] rounded-2xl p-4 border ${
+                        isAssistant
+                          ? 'bg-[var(--theme-surface-subtle)] border-[var(--theme-border)] text-[#252A27]'
+                          : 'bg-[#233D32] text-white border-[#233D32]'
+                      }`}
+                    >
+                      <div
+                        className={`flex items-center justify-between gap-3 mb-2 pb-1.5 border-b ${
+                          isAssistant ? 'border-[#E8E6DE]' : 'border-white/15'
+                        }`}
+                      >
+                        <span
+                          className={`text-xs font-semibold ${
+                            isAssistant ? 'text-[#5B625A]' : 'text-white/80'
+                          }`}
+                        >
+                          {isAssistant ? personaDetails[persona].fullName : 'You'}
+                        </span>
+                        <span
+                          className={`text-[11px] tabular-nums ${
+                            isAssistant ? 'text-[#5B625A]' : 'text-white/75'
+                          }`}
+                        >
+                          {new Date(msg.timestamp).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+
+                      {isAssistant ? (
+                        renderFormattedContent(msg.content)
+                      ) : (
+                        <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+
+            {loading && (
+              <div className="flex items-start gap-3" aria-live="polite">
+                <div className="w-8 h-8 rounded-xl bg-[#233D32] text-white flex items-center justify-center shrink-0">
+                  <Brain className="h-4 w-4" />
+                </div>
+                <div className="bg-[var(--theme-surface-subtle)] border border-[var(--theme-border)] rounded-2xl p-4 flex items-center gap-2.5">
+                  <span className="w-3.5 h-3.5 border-2 border-[#233D32] border-t-transparent rounded-full animate-spin"></span>
+                  <span className="text-sm text-[#5B625A] font-medium">
+                    Formulating academic response...
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input Bar Area */}
+          <div className="p-4 border-t border-[var(--theme-border)] bg-[var(--theme-surface-subtle)]">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2.5 mb-2">
+              {presetChips.map((chip) => (
                 <button
                   key={chip}
+                  type="button"
                   onClick={() => handleChipClick(chip)}
-                  disabled={loading || !activeSessionId}
-                  className="px-3 py-1.5 rounded-lg border border-gray-800/80 bg-white/[0.01] hover:bg-white/[0.04] text-[10px] text-gray-400 hover:text-gray-200 transition cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                  disabled={!activeSessionId || loading}
+                  className="whitespace-nowrap px-3 py-1.5 min-h-[34px] rounded-full bg-white border border-[var(--theme-border)] hover:border-[#91A995] text-xs font-medium text-[#5B625A] hover:text-[#252A27] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                 >
                   {chip}
                 </button>
               ))}
             </div>
-          )}
 
-          {/* Input text form */}
-          <form onSubmit={handleSendMessage} className="flex gap-2">
-            <textarea
-              required
-              rows={1}
-              disabled={loading || !activeSessionId}
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={activeSessionId ? "Ask a study question or request an outline..." : "Select or create a chat session to begin..."}
-              className="flex-1 py-3 px-4 rounded-xl text-sm glass-input disabled:opacity-40 resize-none h-[46px] overflow-y-auto leading-relaxed focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={loading || !inputText.trim() || !activeSessionId}
-              className="p-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-800 text-white rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer flex items-center justify-center shrink-0"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          </form>
+            <form onSubmit={handleSendMessage} className="flex items-end gap-2.5">
+              <div className="flex-1">
+                <label htmlFor="chat-composer" className="sr-only">
+                  Ask {personaDetails[persona].fullName} a question
+                </label>
+                <textarea
+                  id="chat-composer"
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={`Ask ${personaDetails[persona].fullName} a question (Enter to send, Shift+Enter for new line)...`}
+                  rows={2}
+                  disabled={!activeSessionId || loading}
+                  className="editorial-input resize-none py-2.5"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={!inputText.trim() || !activeSessionId || loading}
+                className="editorial-btn-primary min-w-[44px] min-h-[44px] px-3.5"
+                aria-label="Send message"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B625A] mt-2 px-0.5">
+              <span>StudyPilot Learning Engine</span>
+              <span>Educational guidance only &middot; Verify critical formulas</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
