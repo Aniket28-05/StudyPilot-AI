@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../mockFirebase';
 import type { Task, CalendarEvent, UserProfile } from '../mockFirebase';
 import { useToast } from '../components/ui/useToast';
+import { playSound, unlockSoundAudio } from '../utils/soundEffects';
 import {
   Flame,
   Clock,
@@ -35,6 +36,7 @@ export default function Dashboard() {
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [timerActive, setTimerActive] = useState(false);
   const [pomodoroSessionsCompleted, setPomodoroSessionsCompleted] = useState(0);
+  const completionTriggeredRef = useRef(false);
 
   const studyTips = [
     {
@@ -84,17 +86,22 @@ export default function Dashboard() {
   }, []);
 
   const handleTimerComplete = useCallback(() => {
+    if (completionTriggeredRef.current) return;
+    completionTriggeredRef.current = true;
+
     setTimerActive(false);
     if (pomodoroMode === 'study') {
       const updated = db.updateUserXp(50);
       setProfile(updated);
       window.dispatchEvent(new Event('profile-updated'));
 
+      playSound('focusComplete');
       showToast('Completed 25-minute focus session! +50 XP earned.', 'success');
       setPomodoroSessionsCompleted((prev) => prev + 1);
       setPomodoroMode('break');
       setTimeLeft(5 * 60);
     } else {
+      playSound('breakEnd');
       showToast('Break complete. Ready for your next focus block.', 'info');
       setPomodoroMode('study');
       setTimeLeft(25 * 60);
@@ -105,7 +112,7 @@ export default function Dashboard() {
     let interval: ReturnType<typeof setInterval> | null = null;
     if (timerActive && timeLeft > 0) {
       interval = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
+        setTimeLeft((prev) => Math.max(0, prev - 1));
       }, 1000);
     } else if (timerActive && timeLeft === 0) {
       handleTimerComplete();
@@ -116,10 +123,15 @@ export default function Dashboard() {
   }, [timerActive, timeLeft, handleTimerComplete]);
 
   const toggleTimer = () => {
+    unlockSoundAudio();
+    if (!timerActive) {
+      completionTriggeredRef.current = false;
+    }
     setTimerActive((prev) => !prev);
   };
 
   const resetTimer = () => {
+    completionTriggeredRef.current = false;
     setTimerActive(false);
     setTimeLeft(pomodoroMode === 'study' ? 25 * 60 : 5 * 60);
   };
@@ -150,6 +162,7 @@ export default function Dashboard() {
 
   const handleTaskToggle = (task: Task) => {
     if (completingTaskId === task.id) return;
+    unlockSoundAudio();
     setCompletingTaskId(task.id);
 
     window.setTimeout(() => {
@@ -158,6 +171,7 @@ export default function Dashboard() {
       setCompletingTaskId(null);
       window.dispatchEvent(new Event('profile-updated'));
       setProfile(db.getProfile());
+      playSound('taskComplete');
       showToast(`Completed "${task.title}" (+100 XP).`, 'success');
     }, 240);
   };
@@ -405,6 +419,8 @@ export default function Dashboard() {
                 role="tab"
                 aria-selected={pomodoroMode === 'study'}
                 onClick={() => {
+                  unlockSoundAudio();
+                  completionTriggeredRef.current = false;
                   setTimerActive(false);
                   setPomodoroMode('study');
                   setTimeLeft(25 * 60);
@@ -422,6 +438,8 @@ export default function Dashboard() {
                 role="tab"
                 aria-selected={pomodoroMode === 'break'}
                 onClick={() => {
+                  unlockSoundAudio();
+                  completionTriggeredRef.current = false;
                   setTimerActive(false);
                   setPomodoroMode('break');
                   setTimeLeft(5 * 60);

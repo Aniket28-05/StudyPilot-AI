@@ -218,6 +218,70 @@
   box-shadow: 0 12px 32px -8px rgba(35, 61, 50, 0.22);
 }
 
+/* Login Page — Organic Liquid Aurora Animated Background */
+.login-aurora-backdrop {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 8%, rgba(145, 169, 149, 0.28) 0%, rgba(235, 240, 236, 0.42) 44%, transparent 78%),
+    radial-gradient(ellipse 75% 60% at 82% 88%, rgba(233, 223, 201, 0.56) 0%, rgba(217, 140, 104, 0.08) 46%, transparent 76%),
+    linear-gradient(180deg, #E8EFEA 0%, #F4EFE6 52%, #F7F5EF 100%);
+}
+
+.login-aurora-layer {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: blur(64px);
+}
+
+.login-aurora-wave-sage {
+  border-radius: 44% 56% 62% 38% / 42% 48% 52% 58%;
+  background: radial-gradient(
+    ellipse at 42% 46%,
+    rgba(145, 169, 149, 0.52) 0%,
+    rgba(173, 198, 180, 0.34) 42%,
+    rgba(235, 240, 236, 0.12) 68%,
+    transparent 82%
+  );
+  animation: auroraFlowSage 28s ease-in-out infinite;
+}
+
+.login-aurora-wave-cream {
+  border-radius: 58% 42% 39% 61% / 54% 38% 62% 46%;
+  background: radial-gradient(
+    ellipse at 55% 48%,
+    rgba(247, 245, 239, 0.85) 0%,
+    rgba(233, 223, 201, 0.68) 38%,
+    rgba(244, 239, 230, 0.28) 66%,
+    transparent 84%
+  );
+  animation: auroraFlowCream 34s ease-in-out infinite;
+}
+
+.login-aurora-wave-forest {
+  border-radius: 38% 62% 54% 46% / 48% 56% 44% 52%;
+  background: radial-gradient(
+    ellipse at 48% 52%,
+    rgba(35, 61, 50, 0.17) 0%,
+    rgba(145, 169, 149, 0.28) 44%,
+    rgba(235, 240, 236, 0.08) 70%,
+    transparent 84%
+  );
+  animation: auroraFlowForest 38s ease-in-out infinite;
+}
+
+.login-aurora-wave-terracotta {
+  border-radius: 52% 48% 41% 59% / 40% 58% 42% 60%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(217, 140, 104, 0.16) 0%,
+    rgba(233, 223, 201, 0.34) 46%,
+    transparent 78%
+  );
+  animation: auroraFlowTerracotta 31s ease-in-out infinite;
+}
+
 /* Live Session Preview — Frosted White Glassmorphism */
 .preview-glass-card {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(250, 248, 243, 0.68) 100%);
@@ -505,6 +569,74 @@
   50% { transform: translate3d(-14px, 10px, 0) scale(1.02); }
 }
 
+@keyframes auroraFlowSage {
+  0%, 100% {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1, 1);
+    opacity: 0.9;
+  }
+  25% {
+    transform: translate3d(10%, 5%, 0) rotate(14deg) scale(1.08, 0.94);
+    opacity: 0.98;
+  }
+  50% {
+    transform: translate3d(16%, -6%, 0) rotate(26deg) scale(0.96, 1.07);
+    opacity: 0.85;
+  }
+  75% {
+    transform: translate3d(-2%, 8%, 0) rotate(10deg) scale(1.05, 0.98);
+    opacity: 0.95;
+  }
+}
+
+@keyframes auroraFlowCream {
+  0%, 100% {
+    transform: translate3d(6%, 4%, 0) rotate(0deg) scale(1, 1);
+    opacity: 0.92;
+  }
+  25% {
+    transform: translate3d(-10%, -5%, 0) rotate(-12deg) scale(1.06, 0.95);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(-16%, 7%, 0) rotate(-24deg) scale(0.95, 1.08);
+    opacity: 0.88;
+  }
+  75% {
+    transform: translate3d(2%, -7%, 0) rotate(-9deg) scale(1.04, 0.97);
+    opacity: 0.96;
+  }
+}
+
+@keyframes auroraFlowForest {
+  0%, 100% {
+    transform: translate3d(-4%, 6%, 0) rotate(0deg) scale(1, 1);
+    opacity: 0.82;
+  }
+  30% {
+    transform: translate3d(12%, -8%, 0) rotate(16deg) scale(1.1, 0.94);
+    opacity: 0.95;
+  }
+  65% {
+    transform: translate3d(4%, -14%, 0) rotate(-10deg) scale(0.94, 1.06);
+    opacity: 0.78;
+  }
+}
+
+@keyframes auroraFlowTerracotta {
+  0%, 100% {
+    transform: translate3d(4%, -4%, 0) rotate(0deg) scale(1);
+    opacity: 0.78;
+  }
+  35% {
+    transform: translate3d(-12%, 8%, 0) rotate(-18deg) scale(1.08, 0.95);
+    opacity: 0.92;
+  }
+  70% {
+    transform: translate3d(-6%, -10%, 0) rotate(12deg) scale(0.96, 1.06);
+    opacity: 0.84;
+  }
+}
+
 .animate-orb-drift-slow {
   animation: orbDriftSlow 18s ease-in-out infinite;
 }
@@ -566,7 +698,11 @@
   }
 
   .animate-orb-drift-slow,
-  .animate-orb-drift-reverse {
+  .animate-orb-drift-reverse,
+  .login-aurora-wave-sage,
+  .login-aurora-wave-cream,
+  .login-aurora-wave-forest,
+  .login-aurora-wave-terracotta {
     animation: none !important;
     transform: none !important;
   }

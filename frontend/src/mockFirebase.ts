@@ -150,7 +150,9 @@ const DEFAULT_SETTINGS = {
   notificationPush: false,
   studyReminderTime: '20:00',
   autoPlanner: true,
-  theme: 'dark'
+  theme: 'dark',
+  soundEnabled: true,
+  soundVolume: 0.65,
 };
 
 // Initialize Storage Helpers
@@ -665,7 +667,17 @@ class MockFirestore {
 
   // Settings
   getSettings() {
-    return getStorage('study_pilot_settings', DEFAULT_SETTINGS);
+    const stored = getStorage('study_pilot_settings', DEFAULT_SETTINGS);
+    const merged = { ...DEFAULT_SETTINGS, ...stored };
+    const normalizedVolume =
+      typeof merged.soundVolume === 'number' && Number.isFinite(merged.soundVolume)
+        ? Math.min(1, Math.max(0, merged.soundVolume))
+        : DEFAULT_SETTINGS.soundVolume;
+    return {
+      ...merged,
+      soundEnabled: typeof merged.soundEnabled === 'boolean' ? merged.soundEnabled : DEFAULT_SETTINGS.soundEnabled,
+      soundVolume: normalizedVolume,
+    };
   }
 
   updateSettings(updates: Partial<typeof DEFAULT_SETTINGS>) {

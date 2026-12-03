@@ -11,23 +11,29 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import logging
 import os
+from pathlib import Path
 
-import google.auth
+from dotenv import load_dotenv
 from fastapi import FastAPI
-from google.adk.cli.fast_api import get_fast_api_app
-from google.cloud import logging as google_cloud_logging
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.app_utils.telemetry import setup_telemetry
 from app.app_utils.typing import Feedback
+from app.chat import router as chat_router
+
+_BACKEND_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(_BACKEND_ROOT / ".env", override=False)
 
 setup_telemetry()
-_, project_id = google.auth.default()
-logging_client = google_cloud_logging.Client()
-logger = logging_client.logger(__name__)
-allow_origins = (
-    os.getenv("ALLOW_ORIGINS", "").split(",") if os.getenv("ALLOW_ORIGINS") else None
-)
+std_logger = logging.getLogger(__name__)
+cloud_logger = None
+
+raw_origins = os.getenv("ALLOW_ORIGINS", "")
+allow_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+if not allow_origins:
+    allow_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 # Artifact bucket for ADK (created by Terraform, passed via env var)
 logs_bucket_name = os.environ.get("LOGS_BUCKET_NAME")
@@ -38,16 +44,37 @@ session_service_uri = None
 
 artifact_service_uri = f"gs://{logs_bucket_name}" if logs_bucket_name else None
 
-app: FastAPI = get_fast_api_app(
-    agents_dir=AGENT_DIR,
-    web=True,
-    artifact_service_uri=artifact_service_uri,
-    allow_origins=allow_origins,
-    session_service_uri=session_service_uri,
-    otel_to_cloud=True,
-)
+try:
+    import google.auth
+    from google.adk.cli.fast_api import get_fast_api_app
+    from google.cloud import logging as google_cloud_logging
+
+    _, _project_id = google.auth.default()
+    cloud_logger = google_cloud_logging.Client().logger(__name__)
+    app: FastAPI = get_fast_api_app(
+        agents_dir=AGENT_DIR,
+        web=True,
+        artifact_service_uri=artifact_service_uri,
+        allow_origins=allow_origins,
+        session_service_uri=session_service_uri,
+        otel_to_cloud=True,
+    )
+except Exception:
+    std_logger.info(
+        "Starting StudyPilot FastAPI in standalone mode (ADK/GCP ADC unavailable)."
+    )
+    app = FastAPI()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allow_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
 app.title = "backend"
-app.description = "API for interacting with the Agent backend"
+app.description = "API for interacting with the StudyPilot AI backend"
+app.include_router(chat_router)
 
 
 @app.post("/feedback")
@@ -60,7 +87,10 @@ def collect_feedback(feedback: Feedback) -> dict[str, str]:
     Returns:
         Success message
     """
-    logger.log_struct(feedback.model_dump(), severity="INFO")
+    if cloud_logger is not None:
+        cloud_logger.log_struct(feedback.model_dump(), severity="INFO")
+    else:
+        std_logger.info("Feedback received: %s", feedback.model_dump())
     return {"status": "success"}
 
 

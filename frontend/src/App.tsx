@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { auth, db } from './mockFirebase';
 import { ToastProvider } from './components/ui/ToastContext';
+import { initAudioInteractionTracker } from './utils/soundEffects';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
@@ -35,6 +36,8 @@ function App() {
     const savedTheme = db.getSettings().theme;
     const normalized = VALID_THEMES.includes(savedTheme) ? savedTheme : 'editorial';
     document.documentElement.setAttribute('data-theme', normalized);
+
+    return initAudioInteractionTracker();
   }, []);
 
   return (

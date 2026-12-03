@@ -53,9 +53,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--theme-canvas)] flex flex-col justify-between p-4 sm:p-6">
+    <div className="login-aurora-backdrop min-h-screen flex flex-col justify-between p-4 sm:p-6">
+      {/* Liquid Aurora Background Layers */}
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="login-aurora-layer login-aurora-wave-sage -top-[28%] -left-[18%] w-[125vw] sm:w-[82vw] h-[72vh]" />
+        <div className="login-aurora-layer login-aurora-wave-forest top-[12%] -right-[22%] w-[115vw] sm:w-[74vw] h-[68vh]" />
+        <div className="login-aurora-layer login-aurora-wave-cream -bottom-[26%] -left-[12%] w-[125vw] sm:w-[86vw] h-[74vh]" />
+        <div className="login-aurora-layer login-aurora-wave-terracotta -bottom-[18%] right-[4%] w-[95vw] sm:w-[58vw] h-[54vh]" />
+      </div>
+
       {/* Top Header Bar */}
-      <header className="max-w-7xl w-full mx-auto flex items-center justify-between py-2">
+      <header className="relative z-10 max-w-7xl w-full mx-auto flex items-center justify-between py-2">
         <Link
           to="/"
           className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32]"
@@ -75,7 +83,7 @@ export default function Login() {
       </header>
 
       {/* Main Authentication Card */}
-      <main className="w-full max-w-md mx-auto my-auto editorial-card p-6 sm:p-8 bg-white animate-fade-in">
+      <main className="relative z-10 w-full max-w-md mx-auto my-auto editorial-card p-6 sm:p-8 bg-white animate-fade-in">
         <div className="text-center space-y-2 mb-6">
           <img src="/logo.png" alt="StudyPilot" className="w-11 h-11 object-contain mx-auto mb-3" />
           <h1 className="text-2xl font-bold font-['Plus_Jakarta_Sans',sans-serif] text-[#252A27]">
@@ -224,7 +232,7 @@ export default function Login() {
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#5B625A] py-2">
+      <footer className="relative z-10 text-center text-xs text-[#5B625A] py-2">
         StudyPilot AI &middot; Educational Productivity Platform
       </footer>
     </div>

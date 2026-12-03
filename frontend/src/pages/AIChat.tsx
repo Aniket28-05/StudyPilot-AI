@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../mockFirebase';
 import type { ChatSession, ChatMessage } from '../mockFirebase';
 import PageHeader from '../components/ui/PageHeader';
+import { requestAIChatReply } from '../utils/aiChatApi';
+import { renderFormattedContent } from '../utils/markdownFormat';
 import {
   Send,
   Plus,
@@ -13,76 +15,8 @@ import {
   ChevronRight,
   PanelLeft,
   X,
+  AlertTriangle,
 } from 'lucide-react';
-
-function formatInlineMarkdown(text: string): React.ReactNode[] {
-  const tokens = text.split(/(\*\*.*?\*\*|\*.*?\*|`[^`]+`)/g);
-  return tokens.map((token, idx) => {
-    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
-      return (
-        <strong key={idx} className="font-bold text-[#233D32]">
-          {token.slice(2, -2)}
-        </strong>
-      );
-    }
-    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
-      return (
-        <em key={idx} className="italic">
-          {token.slice(1, -1)}
-        </em>
-      );
-    }
-    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
-      return (
-        <code
-          key={idx}
-          className="px-1.5 py-0.5 rounded bg-white border border-[#E8E6DE] font-mono text-xs text-[#233D32]"
-        >
-          {token.slice(1, -1)}
-        </code>
-      );
-    }
-    return token;
-  });
-}
-
-function renderFormattedContent(content: string): React.ReactNode {
-  const blocks = content.split(/```/);
-  return (
-    <div className="space-y-2.5 text-sm leading-relaxed">
-      {blocks.map((block, bIdx) => {
-        if (bIdx % 2 === 1) {
-          const cleanCode = block.replace(/^[a-zA-Z0-9_-]+\n/, '').trim();
-          return (
-            <pre
-              key={bIdx}
-              className="my-2 p-3.5 bg-white border border-[#E8E6DE] rounded-xl font-mono text-xs text-[#233D32] overflow-x-auto leading-relaxed"
-            >
-              <code>{cleanCode}</code>
-            </pre>
-          );
-        }
-
-        const lines = block.split('\n');
-        return lines.map((line, lIdx) => {
-          const trimmed = line.trim();
-          if (!trimmed) return <div key={`${bIdx}-${lIdx}`} className="h-1" />;
-
-          if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-            return (
-              <div key={`${bIdx}-${lIdx}`} className="flex items-start gap-2 pl-2">
-                <span className="text-[#233D32] font-bold mt-0.5">&bull;</span>
-                <span>{formatInlineMarkdown(trimmed.slice(2))}</span>
-              </div>
-            );
-          }
-
-          return <p key={`${bIdx}-${lIdx}`}>{formatInlineMarkdown(line)}</p>;
-        });
-      })}
-    </div>
-  );
-}
 
 export default function AIChat() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -91,9 +25,11 @@ export default function AIChat() {
   const [inputText, setInputText] = useState('');
   const [persona, setPersona] = useState<'coach' | 'buddy' | 'scholar'>('coach');
   const [loading, setLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [mobileSessionsOpen, setMobileSessionsOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const isSendingRef = useRef(false);
 
   useEffect(() => {
     const list = db.getChats();
@@ -140,6 +76,7 @@ export default function AIChat() {
     const newChat = db.createChat(titles[persona], persona);
     setSessions(db.getChats());
     setActiveSessionId(newChat.id);
+    setChatError(null);
     setMobileSessionsOpen(false);
   };
 
@@ -147,6 +84,7 @@ export default function AIChat() {
     const chats = db.getChats().filter((c) => c.id !== id);
     localStorage.setItem('study_pilot_chats', JSON.stringify(chats));
     setSessions(chats);
+    setChatError(null);
 
     if (activeSessionId === id) {
       if (chats.length > 0) {
@@ -160,10 +98,13 @@ export default function AIChat() {
 
   const handleSendMessage = async (e?: React.FormEvent, customText?: string) => {
     if (e) e.preventDefault();
+    if (loading || isSendingRef.current) return;
 
-    const textToSend = customText || inputText;
-    if (!textToSend.trim() || !activeSessionId) return;
+    const textToSend = (customText ?? inputText).trim();
+    if (!textToSend || !activeSessionId) return;
 
+    isSendingRef.current = true;
+    setChatError(null);
     if (!customText) setInputText('');
 
     const updatedSession = db.addMessage(activeSessionId, textToSend, 'user');
@@ -175,13 +116,23 @@ export default function AIChat() {
     window.dispatchEvent(new Event('profile-updated'));
 
     try {
-      const aiReply = await db.generateAIResponse(activeSessionId, textToSend, persona);
+      const recentHistory = updatedSession.messages.slice(0, -1);
+      const aiReply = await requestAIChatReply({
+        message: textToSend,
+        history: recentHistory,
+        persona,
+      });
       const finalSession = db.addMessage(activeSessionId, aiReply, 'assistant');
       setSessions(db.getChats());
       setMessages(finalSession.messages);
     } catch (err) {
-      console.error('AI chat error', err);
+      const errorMessage =
+        err instanceof Error && err.message.trim()
+          ? err.message.trim()
+          : 'Unable to reach StudyPilot AI right now. Please try again.';
+      setChatError(errorMessage);
     } finally {
+      isSendingRef.current = false;
       setLoading(false);
     }
   };
@@ -308,6 +259,7 @@ export default function AIChat() {
                     type="button"
                     onClick={() => {
                       setActiveSessionId(chat.id);
+                      setChatError(null);
                       setMobileSessionsOpen(false);
                     }}
                     className={`flex-1 flex items-center gap-2.5 p-2.5 min-h-[40px] min-w-0 text-left text-xs cursor-pointer rounded-l-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#233D32] ${
@@ -433,7 +385,8 @@ export default function AIChat() {
                         key={chip}
                         type="button"
                         onClick={() => handleChipClick(chip)}
-                        className="p-3 min-h-[44px] text-left rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] hover:border-[#91A995] hover:bg-white text-xs text-[#252A27] transition-colors font-medium flex items-center justify-between gap-2 cursor-pointer"
+                        disabled={loading}
+                        className="p-3 min-h-[44px] text-left rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-subtle)] hover:border-[#91A995] hover:bg-white text-xs text-[#252A27] transition-colors font-medium flex items-center justify-between gap-2 cursor-pointer disabled:opacity-50"
                       >
                         <span className="truncate">{chip}</span>
                         <ChevronRight className="h-3.5 w-3.5 text-[#5B625A] shrink-0" />
@@ -524,6 +477,26 @@ export default function AIChat() {
                     Formulating academic response...
                   </span>
                 </div>
+              </div>
+            )}
+
+            {chatError && (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-3 p-3.5 rounded-2xl border border-[#F0D5C7] bg-[#FAF1EC] text-[#A35733]"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <p className="text-xs font-medium leading-relaxed">{chatError}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setChatError(null)}
+                  aria-label="Dismiss chat error"
+                  className="p-1 -m-1 rounded-lg text-[#A35733] hover:bg-white/60 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
             )}
 

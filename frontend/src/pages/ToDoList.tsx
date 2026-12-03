@@ -3,6 +3,7 @@ import { db } from '../mockFirebase';
 import type { Task } from '../mockFirebase';
 import PageHeader from '../components/ui/PageHeader';
 import { useToast } from '../components/ui/useToast';
+import { playSound, unlockSoundAudio } from '../utils/soundEffects';
 import {
   ClipboardList,
   Sparkles,
@@ -55,10 +56,12 @@ export default function ToDoList() {
   };
 
   const handleToggleTask = (task: Task, completed: boolean) => {
+    unlockSoundAudio();
     const updated = db.updateTask(task.id, { completed });
     setTasks(updated);
     window.dispatchEvent(new Event('profile-updated'));
     if (completed) {
+      playSound('taskComplete');
       showToast(`Completed "${task.title}" (+100 XP).`, 'success');
     }
   };

@@ -12,7 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .agent import app
+try:
+    from .agent import app
 
-__all__ = ["app"]
+    __all__ = ["app"]
+except Exception:
+    # Allows standalone FastAPI startup (`app.fast_api_app`) when ADK or GCP ADC
+    # is not installed/configured for local Gemini API-key development.
+    app = None
+    __all__ = []
 
