@@ -16,9 +16,10 @@ build/
 *.pem
 *.key
 
-# Nested clone directory & temporary files
+# Nested clone directory, local agent tooling & temporary files
 StudyPilot-AI-Git/
 t-Path README.md
+.agent/
 
 # Python
 __pycache__/
