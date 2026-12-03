@@ -138,7 +138,7 @@ Backend
 
 AI
 
-- Gemini API (Future Integration)
+- Gemini API 
 - OpenAI Compatible (Future Ready)
 
 Deployment
@@ -184,7 +184,6 @@ Version Control
 
 ## 🚀 Future Improvements
 
-- Gemini AI Integration
 - Voice Assistant
 - AI Notes Generator
 - Flashcards
@@ -275,7 +274,7 @@ npm run build
 
 ---
 
-## 🎥 Demo Video
+## 🎥 Demo Video when it was published
 https://youtu.be/jF7A3aobcfk
 
 ---
@@ -294,7 +293,7 @@ https://github.com/Aniket28-05
 
 ## 📜 License
 
-This project is developed for educational purposes and Kaggle AI Capstone Submission.
+This project is developed for educational purposes and Kaggle AI Capstone Submission and also used as my Minor project in my college.
 
 ---
 
